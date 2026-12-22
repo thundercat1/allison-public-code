@@ -10,6 +10,7 @@ Live site: [thundercat1.github.io/allison-public-code](https://thundercat1.githu
 
 | Project | Type | Published |
 |---|---|---|
+| [Where Songs Travel](public/where-songs-travel/) | Classroom game (static HTML + JS) | Yes |
 | [Supply Chain Marketplace](supply_chain_marketplace/) | Static demo (HTML + JS) | Yes |
 | [Recipes](recipes/) | Static (Jekyll) | Yes |
 | [Hello World](hello_world/) | Python (uv package) | No |

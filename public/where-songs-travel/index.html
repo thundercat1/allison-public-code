@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Where Songs Travel</title>
+<meta name="claude:search" content="A classroom simulation game for children about how cultures form and spread. Players build roads, bridges, mountain passes and villages on an illustrated island, then watch a song, a food or a pattern pass between villages over four turns, with explanations and true stories from history. Free play lets them design an island and compose a song. Also: cultural diffusion simulator, agent-based model, social studies game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#12687a,#0a3440);--sea2:light-dark(#0d5566,#072832);--card:light-dark(#fffdf8,#142c33);--ink:light-dark(#15333b,#eef6f4);--soft:light-dark(#4c666c,#a9c2c4);--line:light-dark(#cfdedd,#31505a);--tint:light-dark(#e6f3f1,#1d3f48);--go:#ff6b4a;--goink:#2a0d05;--coin:#ffd257}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.big{font-family:Fredoka,Nunito,system-ui,sans-serif}h1,h2,h3,p{margin:0}
+button{font-size:17px;font-weight:600;color:inherit;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--tint);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:4px solid var(--coin);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;color:#fff}
+h1{font-size:26px;line-height:1.05;margin-right:auto}
+header button{background:var(--sea2);color:#fff;font-size:15px;padding:8px 11px}header button[aria-current=true]{background:#fff;color:#12404c}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:16px;padding:0 18px 24px;max-width:1500px;margin:auto;align-items:start}
+@media(min-width:901px) and (min-height:820px){main>#board{position:sticky;top:60px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:0 10px 20px}header{padding:10px}h1{font-size:24px}}
+#board{position:relative}#map{display:block;width:100%;height:auto;touch-action:manipulation}
+#top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:#fff;font-weight:700;min-height:48px}
+#goal{position:sticky;top:0;z-index:5;background:var(--coin);color:#3a2a00;font:600 18px/1.25 Fredoka,Nunito,sans-serif;padding:9px 18px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:center}#goal[hidden]{display:none}#goal svg{width:46px;height:30px;flex:none;border-radius:8px;border:2px solid #3a2a00}
+#board,#panel{scroll-margin-top:64px}#music{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#music button{background:var(--sea2);color:#fff;font-size:15px;padding:6px 12px}#music button[hidden]{display:none}
+#mute{display:inline-flex;gap:8px;align-items:center;background:var(--coin);color:#3a2a00}#mute[aria-pressed=false]{background:var(--sea2);color:#fff}#mute svg{width:24px;height:24px}
+#clock{margin-left:auto;font-family:Fredoka,Nunito,sans-serif;font-size:19px}
+.track{height:8px;border-radius:9px;background:var(--sea2);margin:4px 0 8px;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--coin)}
+#lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#lens button{background:var(--sea2);color:#fff;padding:6px 6px 8px;display:grid;gap:4px;justify-items:center;border:4px solid transparent;border-radius:18px;font-size:16px}
+#lens button[aria-pressed=true]{border-color:var(--coin)}#lens svg{width:100%;height:auto;display:block}#lens small{font:700 13px/1.2 Nunito,sans-serif;opacity:.9}
+@keyframes blink{30%{fill:#fff}}.blink{animation:blink .7s}
+.mk,.vil{cursor:pointer}.mk:hover .face{stroke:#fff;stroke-width:5}.mk:focus-visible .face{stroke:#fff;stroke-width:7}.vil:focus-visible{outline:4px solid #15333b}
+@keyframes pop{40%{transform:scale(1.25)}}.pop{animation:pop .5s;transform-box:fill-box;transform-origin:center}
+#panel{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:14px}
+#panel h2{font-size:27px;line-height:1.1;outline:0}#panel h3{font-size:19px;line-height:1.2;outline:0}
+.turn{display:flex;gap:6px;align-items:center;font-weight:800;font-size:15px;color:var(--soft)}.turn i{width:26px;height:9px;border-radius:9px;background:var(--line)}.turn i.on{background:#38b29b}
+.go{background:var(--go);color:var(--goink);font-size:21px;min-height:56px;width:100%}
+.coins{display:flex;gap:6px;align-items:center;font-weight:800;flex-wrap:wrap}.coins i{width:26px;height:26px;border-radius:50%;background:var(--coin);border:3px solid #d99a1b}
+.kit{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:16px;line-height:1.3}.kit li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}.kit svg,.tool svg{width:34px;height:34px}
+.pick{display:grid;gap:8px}.pick button{text-align:left;border:3px solid transparent;line-height:1.25}.pick button[aria-pressed=true],.rate button[aria-pressed=true]{border-color:#38b29b;background:var(--card)}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rate button{border:3px solid transparent;font-size:21px;padding:6px 0}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--soft);gap:10px}
+.ask{background:var(--tint);border-radius:18px;padding:14px;display:grid;gap:10px}.ask .pick button,.ask .rate button{background:var(--card)}
+.story{background:#ffe9a8;color:#3a2a00;border-radius:18px;padding:14px;display:grid;gap:6px}
+.note{font-size:16px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 130px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-weight:700;font-size:16px}.bars i{display:block;height:18px;border-radius:9px;background:#38b29b}
+.world{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.world i{aspect-ratio:1;border-radius:50%;border:3px solid var(--line)}.world i.y{background:#8ed65f;border-color:#4d8f28}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.tool{display:grid;justify-items:center;gap:2px;border:3px solid transparent;padding:8px 4px;font-size:16px}.tool[aria-pressed=true]{border-color:var(--go);background:var(--card)}
+#tip{position:absolute;z-index:3;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 8px 0 #0003;font-size:16px}#tip[hidden]{display:none}#tip .c{display:flex;gap:8px;align-items:center}#tip .sw{width:26px;height:26px;border-radius:7px;border:2px solid #15333b;flex:none}#tip select,input[type=text]{font:700 16px Nunito,sans-serif;color:inherit;background:var(--tint);border:2px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;flex:1;width:100%}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:22px;width:min(720px,94vw);max-height:88vh;overflow:auto}dialog::backdrop{background:#042027aa}dialog h2{font-size:27px;margin-bottom:10px}dialog h3{margin:16px 0 4px;font-size:19px}dialog ul{margin:4px 0;padding-left:20px}dialog a{color:inherit}
+.entry{border-top:2px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}.grid button{min-height:36px;padding:0;border-radius:8px}.grid button[aria-pressed=true]{background:var(--go)}
+.mine{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center;margin:10px 0;font-weight:700}
+</style></head><body>
+<header><h1>Where Songs Travel</h1><nav id="nav" aria-label="Levels"></nav><button id="nb">Notebook</button><button id="tb">Teacher</button></header>
+<div id="goal" role="status"></div>
+<main><section id="board" aria-label="Island map">
+<div id="top"><button id="mute"></button><div id="music"><span id="now"></span><button id="mp" hidden></button><button id="mn" hidden>Next song</button></div><span id="clock"></span></div>
+<svg id="map" viewBox="0 0 1000 620" role="group" aria-label="Island with villages"></svg><div id="tip" hidden></div>
+<div class="track"><i id="prog"></i></div>
+<div id="lens" role="group" aria-label="Choose which custom the big map shows"></div></section>
+<section id="panel" aria-label="What to do"></section></main>
+<dialog id="book"></dialog><dialog id="inv"></dialog>
+<dialog id="teach"><h2>For the teacher</h2>
+<p>Children learn how geography and contact shape culture. Works solo or in pairs. Plan about 40 minutes, or split it: levels 1 and 2 one day, level 3 and free play the next.</p>
+<h3>Levels</h3><ul><li><b>1. Follow the song.</b> Rivers slow a song down. Roads and bridges help.</li><li><b>2. Food over the mountain.</b> An open pass isn't enough if neighbors have little in common.</li><li><b>3. Special delivery.</b> Plan a route for a pattern across the whole island.</li><li><b>Free play.</b> Build an island, compose a song, see what happens. No questions asked.</li></ul>
+<p>Within a level the island keeps going for four turns. It only starts fresh at a new level.</p>
+<h3>Questions worth asking</h3><ul><li>Which build changed the most? How do you know?</li><li>Why might neighbors not copy each other, even when they meet?</li><li>When a new custom arrives, an old one may disappear. Is that OK? Who should decide?</li><li>What rivers, roads or mountains shaped our own community?</li></ul>
+<h3>How the model works</h3><p>Neighbors visit each other. Each visit fills a village's bar a little. It fills about seven times faster when the two villages share all their other customs than when they share none. When the bar is full, the village takes up the custom. Visit times vary a little, so two islands never match exactly. Meanwhile neighbors sometimes copy other customs, and once in a while a village invents one.</p>
+<p>The idea that people copy more from those they resemble comes from Robert Axelrod's 1997 model. The game is simpler than life: real people also share customs through family moves, media, choice and force. The island's villages and customs are invented. The history stories are true.</p>
+<h3>Music</h3><p>Each island has its own background tune, and free play runs through them all like a playlist. Tapping a village plays that village’s song. Browsers only allow sound after the first tap. Headphones help when several groups play at once.</p><h3>Where the history stories come from</h3><ul id="src"></ul>
+<h3>Controls</h3><div class="row"><button id="unl">Unlock everything</button><button id="rst">Start fresh for new players</button><button id="tcl">Close</button></div></dialog>
+<script>
+{
+// ---------- The culture model (no drawing in here) ----------
+const TYPES=['song','food','pattern','greeting'];
+const NAMES={song:['Frog','Moon','Drum','Wind','Bell','Pine','Thunder','Lantern'],
+ food:['Honey cake','Pepper stew','Plum bun','Seed bread','Corn soup','Onion pie','Rice ball','Leaf wrap'],
+ pattern:['Zigzag','Waves','Dots','Stripes','Checks','Leaves','Kites','Rings'],
+ greeting:['Bow','High clap','Spin','Whistle','Elbow tap','Foot stomp','Palm press','Double wave']};
+// name, x, y, side, then starting customs [song, food, pattern, greeting] for levels 1, 2 and 3
+const BASEV=[['Pebble',130,215,'W',[1,1,1,1],[1,1,1,1],[1,1,1,1]],['Willow',275,125,'W',[1,1,2,1],[1,1,1,1],[1,1,1,1]],['Hollow',425,205,'W',[1,1,2,3],[1,0,1,1],[1,1,2,3]],
+ ['Reed',135,445,'W',[0,1,1,1],[1,1,1,4],[1,1,0,4]],['Otter',290,410,'W',[5,1,1,4],[4,1,1,4],[4,1,1,4]],['Marsh',430,470,'W',[4,3,1,4],[4,3,1,4],[4,3,1,4]],
+ ['Flint',655,165,'E',[2,6,5,7],[2,6,5,7],[2,6,5,3]],['Skylark',860,120,'E',[7,6,5,2],[7,6,5,2],[7,6,5,3]],['Cedar',690,320,'E',[2,6,6,7],[2,6,5,4],[2,3,5,7]],
+ ['Ember',640,480,'E',[4,3,6,4],[4,3,6,4],[4,3,6,4]],['Juniper',850,385,'E',[7,6,5,2],[7,3,5,2],[7,3,5,2]],['Mesa',800,520,'E',[4,3,6,2],[4,3,6,2],[4,3,6,2]],
+ ['Fern',235,540,'W'],['Thistle',765,215,'E'],['Dune',905,250,'E']];
+const BASEL=[['Pebble','Willow','path'],['Willow','Hollow','path'],['Pebble','Hollow','path'],['Reed','Otter','path'],['Otter','Marsh','path'],
+ ['Pebble','Reed','river'],['Hollow','Otter','river'],['Hollow','Flint','pass'],['Marsh','Ember','pass'],
+ ['Flint','Cedar','path'],['Flint','Skylark','far'],['Cedar','Ember','path'],['Cedar','Juniper','path'],['Ember','Mesa','path'],['Juniper','Mesa','path'],['Skylark','Juniper','far'],
+ ['Reed','Fern','path'],['Fern','Otter','path'],['Fern','Marsh','path'],['Flint','Thistle','path'],['Thistle','Skylark','path'],['Cedar','Thistle','path'],['Skylark','Dune','path'],['Dune','Juniper','path']];
+let V=[],L=[];
+const id=n=>V.findIndex(v=>v.name===n);
+function baseMap(){V=BASEV.map((v,i)=>({name:v[0],x:v[1],y:v[2],side:v[3],spot:i>11}));L=BASEL.map(([a,b,k],i)=>({i,a:id(a),b:id(b),k}))}
+baseMap();
+// How often neighbors visit each generation
+const WEIGHT={path:.4,far:.16,river:.06,pass:0}, ROAD=.95, BRIDGE=.8, PASS=.8;
+// A custom is a number 0-7 (8 = made up by the player), or a blend written as [a,b].
+const same=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a[0]===b[0]&&a[1]===b[1]), has=(c,n)=>Array.isArray(c)?c.includes(n):c===n;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const noBuild=()=>({road:new Set,bridge:new Set,pass:new Set,village:new Set});
+const alive=(b,v)=>!V[v].spot||b.village.has(v);
+function weight(l,b){
+  if(!alive(b,l.a)||!alive(b,l.b)||l.shut)return 0;
+  if(l.road)return ROAD;
+  if(l.k==='pass')return b.pass.has(l.i)?PASS:0;
+  if(l.k==='river')return b.bridge.has(l.i)?BRIDGE:WEIGHT.river;
+  return b.road.has(l.i)?ROAD:WEIGHT[l.k];
+}
+// w = {c: customs, m: how full each village's "heard it" meter is, k: visits saved up on each link}
+const newWorld=c=>({c:c.map(x=>x.slice()),m:c.map(()=>0),k:[]});
+const clone=w=>({c:w.c.map(x=>x.slice()),m:w.m.slice(),k:w.k.slice()});
+const alike=(p,q,skip)=>TYPES.reduce((n,_,t)=>n+(t!==skip&&same(p[t],q[t])),0);
+// Each visit fills the meter. It fills faster when the two villages share more of their other customs.
+const GAIN=[.35,1.1,1.8,2.5], NEED=3, SWAP=.35, COPY=[.06,.25,.5,.8], INVENT=.004;
+function step(w,b,r,f){
+  const ev=[],c=w.c;
+  for(const l of L){
+    w.k[l.i]=(w.k[l.i]??r()*.9)+weight(l,b)*(.6+.8*r());
+    if(w.k[l.i]<1)continue; w.k[l.i]-=1;
+    const A=l.a,B=l.b,ha=f&&has(c[A][f.t],f.n),hb=f&&has(c[B][f.t],f.n);
+    if(ha!==hb){const from=ha?A:B,to=ha?B:A,s=alike(c[A],c[B],f.t);w.m[to]+=GAIN[s];const ok=w.m[to]>=NEED-1e-9;
+      if(ok)c[to][f.t]=f.n;ev.push({l:l.i,from,to,t:f.t,focus:true,ok,s,now:c[to][f.t],m:w.m[to]})}
+    else ev.push({l:l.i,from:r()<.5?A:B,to:-1});
+    // Along the way, neighbors sometimes copy one of their other customs too.
+    if(r()<(f?SWAP:.85)){let d=TYPES.map((_,t)=>t).filter(t=>!(f&&t===f.t)&&!same(c[A][t],c[B][t]));
+      if(d.length){const mine=d.filter(t=>c[A][t]===8||c[B][t]===8);if(mine.length&&r()<.6)d=mine;const t=d[Math.floor(r()*d.length)],own=c[A][t]===8||c[B][t]===8,[from,to]=own?(c[A][t]===8?[A,B]:[B,A]):r()<.5?[A,B]:[B,A];if(r()<COPY[alike(c[A],c[B],t)]+(f?0:own?.6:.12)){c[to][t]=c[from][t];ev.push({l:l.i,from,to,t,ok:true,now:c[to][t]})}}}
+  }
+  V.forEach((_,v)=>{if(alive(b,v))TYPES.forEach((_,t)=>{if(!(f&&t===f.t)&&r()<INVENT){const n=1+Math.floor(r()*7);if(n!==c[v][t]){c[v][t]=n;ev.push({v,t,invent:true,now:n})}}})});
+  return ev;
+}
+const reach=(w,b,f)=>V.filter((_,v)=>alive(b,v)&&has(w.c[v][f.t],f.n)).length;
+// People who found a new village bring the customs of the nearest old one, but not the featured custom.
+function settle(w,v,b,f){let best=-1,d=1e9;V.forEach((p,i)=>{if(i===v||!alive(b,i)||!w.c[i]||w.c[i].length<4||p.side!==V[v].side)return;const q=Math.hypot(p.x-V[v].x,p.y-V[v].y);if(q<d&&!(f&&has(w.c[i][f.t],f.n))){d=q;best=i}});
+  if(best<0)best=V.findIndex((_,i)=>i!==v&&alive(b,i)&&w.c[i]?.length===4);w.c[v]=w.c[best].slice();if(f&&has(w.c[v][f.t],f.n))w.c[v][f.t]=1;w.m[v]=0}
+const levelStart=n=>BASEV.map(v=>v[3+n]?v[3+n].slice():[1,1,1,1]);
+
+// ---------- Music: eight original chiptune loops, 4 bars of 8 steps each ----------
+// "-" holds the note, "." is a rest. Chords change every half bar.
+const TUNES=[
+ {bpm:168,wave:'pulse',beat:'k.h.s.h.',hop:1,ch:'C C F F G G C C',ld:'C5 . E5 G5 . E5 C5 . F5 . A5 . G5 F5 D5 . G5 . B4 D5 . G5 F5 D5 E5 C5 . G4 C5 - . .'},
+ {bpm:96,wave:'triangle',beat:'........',ch:'Am Am D D F G Am Am',ld:'E5 - - B4 C5 - D5 - F#5 - A5 - F#5 - D5 - C5 - - E5 D5 - B4 - A4 - - - . . E4 -'},
+ {bpm:138,wave:'square',beat:'k.kks.k.',ch:'Dm Dm C C Dm Dm Am Dm',ld:'D5 D5 . D5 F5 . E5 D5 C5 C5 . C5 E5 . D5 C5 D5 . F5 . A5 . G5 F5 E5 D5 C5 . D5 - . .'},
+ {bpm:150,wave:'pulse',beat:'k.h.s.hh',ch:'G G C C F F D D',ld:'G4 B4 D5 G5 - F#5 E5 D5 E5 - C5 D5 E5 - G5 - F5 - A4 C5 F5 - E5 F5 D5 - - - . D5 E5 F#5'},
+ {bpm:126,wave:'bell',beat:'h...h...',ch:'F F Gm Gm Dm C F F',ld:'C6 . A5 . F5 . A5 . Bb5 . G5 . D5 . G5 . A5 . F5 . G5 . E5 . F5 . A5 C6 F5 - . .'},
+ {bpm:116,wave:'pulse',beat:'k..hs..h',ch:'Bm Bm D D G G A D',ld:'F#5 - E5 D5 B4 - D5 - A4 - D5 E5 F#5 - - . G5 - F#5 E5 D5 - B4 - E5 - C#5 - D5 - - .'},
+ {bpm:176,wave:'square',beat:'k.k.s.kh',ch:'Em Em Em D C C B B',ld:'E4 E5 E4 D5 E4 B4 C5 B4 E4 E5 E4 D5 E4 G5 F#5 D5 C5 C6 C5 B5 C5 A5 G5 E5 B4 D#5 F#5 B5 A5 F#5 D#5 B4'},
+ {bpm:108,wave:'bell',beat:'....h...',ch:'A A E E D E A A',ld:'A5 . . E5 . . C#5 . G#5 . . B4 . . E5 . D5 . F#5 . G#5 . B5 . A5 - - - . . . .'},
+ {bpm:144,wave:'pulse',beat:'k.h.s.h.',ch:'C C Am Am F F G G',ld:Array(32).fill('.').join(' ')}]; // the last one is the player's own
+const hz=n=>{const m=/([A-G])([#b]?)(\d)/.exec(n);return 440*2**(({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#')-(m[2]==='b')+12*(+m[3]+1)-69)/12)};
+function chord(n,oct){const r=hz(n.replace('m','')+oct);return[r,r*2**((n.endsWith('m')?3:4)/12),r*2**(7/12)]}
+const waves=new WeakMap;
+function pulse(ac){if(!waves.has(ac)){const N=24,a=new Float32Array(N),b=new Float32Array(N);for(let n=1;n<N;n++)a[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*.25);waves.set(ac,ac.createPeriodicWave(a,b))}return waves.get(ac)}
+function tone(ac,out,wave,f,t,len,vol){const o=ac.createOscillator(),g=ac.createGain(),bell=wave==='bell';
+  if(wave==='pulse')o.setPeriodicWave(pulse(ac));else o.type=bell?'sine':wave;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);
+  if(bell)g.gain.exponentialRampToValueAtTime(.001,t+Math.max(len,.7));else{g.gain.linearRampToValueAtTime(vol*.6,t+len*.6);g.gain.linearRampToValueAtTime(0,t+len)}
+  o.connect(g).connect(out);o.start(t);o.stop(t+Math.max(len,bell?.72:0)+.02);
+  if(bell)tone(ac,out,'sine',f*3,t,.15,vol*.22)}
+function drum(ac,out,k,t){if(k==='k'){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.1);g.gain.setValueAtTime(.32,t);g.gain.linearRampToValueAtTime(0,t+.12);o.connect(g).connect(out);o.start(t);o.stop(t+.13);return}
+  const len=k==='s'?.1:.03,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(i%(k==='s'?5:2)===0)v=Math.random()*2-1;d[i]=v*(1-i/d.length)}
+  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=k==='s'?.12:.05;s.buffer=b;s.connect(g).connect(out);s.start(t)}
+// Play one bar. A blended song takes turns: a bar of one tune, then a bar of the other.
+const barTune=(c,bar)=>TUNES[Array.isArray(c)?c[bar%2]:c], stepLen=c=>30/(Array.isArray(c)?(TUNES[c[0]].bpm+TUNES[c[1]].bpm)/2:TUNES[c].bpm);
+function playBar(ac,out,c,bar,t,only){const T=barTune(c,bar%4),q=stepLen(c),ld=T.ld.split(' '),ch=T.ch.split(' '),b=(bar%4)*8;
+  for(let i=0;i<8;i++){const n=ld[b+i],at=t+i*q;if(n!=='-'&&n!=='.'){let h=1;while(b+i+h<32&&i+h<8&&ld[b+i+h]==='-')h++;tone(ac,out,T.wave,hz(n),at,q*h*(T.hop?.65:.92),T.wave==='triangle'||T.wave==='bell'?.26:.13)}
+    if(only)continue;const co=chord(ch[(b+i)>>2],3);if(i%2===0)tone(ac,out,'triangle',co[i%4?2:0]/2*(i%4?.5:1)*(co[0]<150?1:.5)*(i%4?2:1),at,q*1.5,.2);
+    tone(ac,out,'pulse',co[i%3]*2,at,q*.5,.03);const d=T.beat[i];if(d!=='.')drum(ac,out,d,at)}
+  return 8*q}
+let AC=null,cur=null,muted=false,lastJingle=0;try{muted=localStorage.getItem('wst-muted')==='1'}catch{}
+function audio(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K}if(AC.state==='suspended')AC.resume();return AC}
+function bus(ac,vol){const g=ac.createGain(),f=ac.createBiquadFilter(),d=ac.createDelay(),e=ac.createGain();g.gain.value=vol;f.type='lowpass';f.frequency.value=5200;d.delayTime.value=.19;e.gain.value=.22;g.connect(f).connect(ac.destination);f.connect(d).connect(e).connect(ac.destination);return g}
+function stopSong(){if(!cur)return;clearTimeout(cur.timer);const g=cur.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.08);const o=cur.out;setTimeout(()=>o.disconnect(),150);const end=cur.end;cur=null;end&&end();onMusic();setTimeout(bgPlay,300)}
+function playSong(c,end,bars=8){stopSong();if(muted)return false;const ac=audio();if(!ac)return false;bgStop();const me=cur={out:bus(ac,.6),end,song:c};let bar=0,t=ac.currentTime+.06;
+  const more=()=>{if(cur!==me)return;while(bar<bars&&t<ac.currentTime+1)t+=playBar(ac,me.out,c,bar++,Math.max(t,ac.currentTime+.02));me.timer=setTimeout(bar<bars?more:()=>{if(cur===me)stopSong()},bar<bars?250:Math.max(0,(t-ac.currentTime)*1000+300))};more();onMusic();return true}
+// ---------- Background music ----------
+let bg=null,bgSong=0,bgPaused=false,touched=false,onMusic=()=>{},bgNext=()=>bgSong,lastTune=0;
+const ISLAND=[3,2,5,1,6,4,7];
+function bgPick(level){bgStop();bgPaused=false;bgList=level===4;bgSong=level===1||level===4?0:ISLAND[lastTune++%ISLAND.length];bgPlay();onMusic()}
+let bgList=false;
+function bgStop(){if(!bg)return;clearTimeout(bg.timer);const o=bg.out,g=o.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.15);setTimeout(()=>o.disconnect(),250);bg=null}
+function bgPlay(){if(bg||cur||muted||bgPaused||!touched||document.hidden)return;const ac=audio();if(!ac)return;const me=bg={out:bus(ac,.34)};let bar=0,t=ac.currentTime+.1;onMusic();
+  const more=()=>{if(bg!==me)return;while(t<ac.currentTime+1.2){if(bgList&&bar===16){me.timer=setTimeout(()=>{if(bg!==me)return;bgStop();bgSong=bgNext();bgPlay()},Math.max(0,(t-ac.currentTime)*1000+400));return}t=Math.max(t,ac.currentTime+.02);t+=playBar(ac,me.out,bgSong,bar++,t)}me.timer=setTimeout(more,250)};more()}
+// A quiet snippet when a song arrives somewhere new during a run.
+function jingle(c){const n=performance.now();if(muted||cur||bg||n-lastJingle<2600)return;const ac=audio();if(!ac)return;lastJingle=n;const o=bus(ac,.32);playBar(ac,o,c,0,ac.currentTime+.02,true);setTimeout(()=>o.disconnect(),3500)}
+
+// ---------- True stories. "why" lists the causes each one matches. ----------
+const STORY=[
+ {t:0,why:['bridge','road'],h:'Jazz rides the river',p:'Around 1919, bands from New Orleans played on steamboats that traveled the Mississippi River. People in river towns like St. Louis and Davenport, Iowa, heard the new music when the boats came by.',s:'Tulane University: Riverboats and jazz',u:'https://exhibits.tulane.edu/?p=1155'},
+ {t:0,why:['mountain','river','far'],h:'Old songs in the mountains',p:'Families from Britain brought songs to the Appalachian Mountains. In 1916 a song collector came from England and found people there still singing them. They had passed the songs down for generations.',s:'Western Carolina University: Cecil Sharp',u:'https://dh.wcu.edu/index.php/2014/02/10/cecil-sharp-2'},
+ {t:0,why:['similar','path'],h:'A lute on the trade road',p:'Long ago, a pear-shaped lute traveled from Central Asia to China along trade routes. People changed how they held it and played it. It became the pipa, a famous Chinese instrument.',s:'The Metropolitan Museum of Art: The pipa',u:'https://www.metmuseum.org/essays/the-pipa'},
+ {t:0,why:['time'],h:'Even whales share songs',p:'Male humpback whales near Australia start new songs. Other groups pick them up, one after another, across the South Pacific. A song usually takes about two years to cross.',s:'University of Queensland: Humpback whale songs',u:'https://www.uq.edu.au/news/node/61599'},
+ {t:1,why:['mountain','pass'],h:'Tea over the mountains',p:'Traders carried tea from China to Tibet on steep mountain trails, some more than 17,000 feet high. Tibetans made it their own by adding yak butter and salt.',s:'National Geographic: The Tea Horse Road',u:'https://www.nationalgeographic.com/magazine/2010/05/tea-horse/'},
+ {t:1,why:['different','time'],h:'No potatoes, please',p:'When potatoes came to Europe from South America in the 1500s, many people didn’t trust them. They looked strange. In some places it took about 200 years for potatoes to become an everyday food.',s:'National Geographic: How the potato went from banned to beloved',u:'https://www.nationalgeographic.com/history/article/potato-history-france-western-europe'},
+ {t:1,why:['bridge','road','similar','path'],h:'A Portuguese idea in Japan',p:'In the 1500s, visitors from Portugal showed people in Japan how they fried food in batter. Japanese cooks changed it to suit their taste. Today we call it tempura.',s:'Michelin Guide: The history of tempura',u:'https://guide.michelin.com/hk/en/article/features/tempura_en'},
+ {t:1,why:['far','river'],h:'Fry sauce stays close to home',p:'Mix ketchup and mayonnaise and you get something like fry sauce. Restaurants in Utah made it popular around the 1950s, and it’s still best known in Utah and nearby states. Not every good idea travels far!',s:'KUER: Fry sauce is a Utah thing',u:'https://www.kuer.org/arts-culture-entertainment/2024-12-24/fry-sauce-is-unquestionably-a-utah-thing-even-with-its-questionable-origin'},
+ {t:2,why:['road','pass','path'],h:'A pattern with a borrowed name',p:'The curvy teardrop pattern called paisley came from Persia and India. Traders brought shawls from Kashmir to Britain, and weavers in Paisley, Scotland, made so many copies that the pattern got their town’s name.',s:'Cooper Hewitt, Smithsonian Design Museum: Kashmir to Paisley',u:'https://www.cooperhewitt.org/2016/07/29/kashmir-to-paisley/'},
+ {t:2,why:['different'],h:'Not here, but over there',p:'Dutch factories copied batik, a patterned cloth from Indonesia. Many Indonesians preferred their own handmade cloth. But in West Africa people loved the factory prints, and they are still worn there today.',s:'Victoria and Albert Museum: Ankara cloth',u:'https://collections.vam.ac.uk/item/O103483'},
+ {t:2,why:['mountain','far','river'],h:'Patterns that stay home',p:'In the mountains near Cusco, Peru, weaving communities have patterns of their own. Elders teach them to children so they aren’t forgotten. Keeping a tradition takes work too.',s:'Cultural Survival: Center for Traditional Textiles of Cusco',u:'https://www.culturalsurvival.org/publications/cultural-survival-quarterly/center-traditional-textiles-cusco'},
+ {t:2,why:['bridge','similar','time'],h:'Blue and white, all over the world',p:'Dutch ships brought blue-and-white dishes from China in the 1600s. People in the Netherlands loved them, so potters in the town of Delft learned to make their own.',s:'Victoria and Albert Museum: Delftware',u:'https://collections.vam.ac.uk/item/O162170'}];
+const REAL={bridge:'Ideas ride along with people. When a river or a road is easy to cross, songs, recipes and styles cross too.',road:'Ideas ride along with people. Where travel is easy, songs, recipes and styles spread faster.',pass:'Trade routes through mountains carried more than goods. Songs, foods and styles came along too.',
+ river:'Rivers, mountains and long distances mean fewer visits. Places on each side often keep their own ways.',mountain:'Mountains, rivers and long distances mean fewer visits. Places on each side often keep their own ways.',far:'When places are far apart, people meet less often, so new ideas take longer to arrive.',
+ different:'People are often slower to try something from a group that feels very different from them. It can still happen, with time and many visits.',similar:'People copy more easily from others who already feel familiar to them.',path:'People copy more easily from neighbors they see often.',time:'Many people need to meet a new thing a few times before they make it their own.'};
+
+// ---------- Page state ----------
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#8ed65f','#bdb6f7','#ff9270','#82cff3','#ffd257','#45bda0','#f79ac6','#ddb287','#ffffff'], COST={road:1,bridge:1,pass:2,village:2};
+const LABEL=['Song','Food','Pattern','Greeting'], LEVEL=['','Follow the song','Food over the mountain','Special delivery','Free play'];
+const CFG=[,{f:{t:0,n:0},from:'Reed',coins:[1,1,1,2]},{f:{t:1,n:0},from:'Hollow',coins:[2,2,2,2]},{f:{t:2,n:0},from:'Reed',coins:[2,2,2,2]}];
+const SKY=7, GENS=4, WALK=940, BEAT=2200; // walking time is the first version's speed x 0.8
+const TEX=[[40,28,'<path d="M-4 20L10 6L24 20L38 6L52 20" transform="scale(1.43 1)"/>'],[48,24,'<path d="M0 12Q12 -2 24 12T48 12"/>'],[34,34,'<g fill="#fff" stroke="none"><circle cx="9" cy="9" r="6"/><circle cx="26" cy="26" r="6"/></g>'],[26,26,'<path d="M13 0V26" stroke-width="9"/>'],[44,44,'<path d="M0 0H22V22H0ZM22 22H44V44H22Z" fill="#fff" stroke="none"/>'],
+ [44,44,'<path d="M8 36Q6 12 34 8Q36 34 8 36Z" fill="#fff" stroke="none"/>'],[40,52,'<path d="M20 4L34 20L20 46L6 20Z"/><path d="M6 20H34M20 4V46" stroke-width="2.5"/>'],[42,42,'<circle cx="21" cy="21" r="13"/>'],[44,44,'<path d="M22 8L26 18L37 18L28 25L31 36L22 29L13 36L16 25L7 18L18 18Z" fill="#d5dfe2" stroke="none"/>']];
+const texDefs=()=>['',2.1].map((k,z)=>TEX.map(([w,h,d],i)=>`<pattern id="${z?'pm':'pt'}${i}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${k?`patternTransform="scale(${k})"`:''}><rect width="${w}" height="${h}" fill="${COL[i]}"/><g fill="none" stroke="#fff" stroke-width="5" opacity="${i===8?1:.42}">${d}</g></pattern>`).join('')).join('');
+const paint=(t,c,mini)=>t===2?`url(#${mini?'pm':'pt'}${c})`:COL[c];
+const swatch=(t,c)=>`<svg class="sw" viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="${paint(t,c)}"/></svg>`;
+const nm=(t,c)=>NAMES[TYPES[t]][c]||'', full=(t,c)=>nm(t,c)+['  Song','',' pattern',''][t].replace('  ',' ');
+let S={}, notes=[], unlocked=1, lens=0, raf=0, seedN=Math.floor(Math.random()*1e6);
+const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches, free=()=>S.level===4;
+const hideTip=()=>{$('#tip').hidden=true;stopSong()};
+function open(n){cancelAnimationFrame(raf);hideTip();
+  bgPick(n);if(n===4){openFree();return}
+  baseMap();const g=CFG[n],w=newWorld(levelStart(n));
+  S={level:n,stage:'intro',turn:0,f:g.f,b:noBuild(),w,d:clone(w),coins:0,used:[],plan:[[]],hist:[reach(w,noBuild(),g.f)],fresh:[]};lens=g.f.t;clock();draw();panel();nowPlaying()}
+function go(stage){S.stage=stage;hideTip();draw();panel();head()}
+
+// ---------- Map drawing ----------
+const ISLE='M62 330C30 262 38 180 92 130C132 92 180 92 222 66C290 26 380 58 440 52C520 40 590 34 660 52C740 34 830 28 902 66C968 104 968 180 962 250C958 312 930 350 938 418C946 500 900 566 818 578C750 592 700 556 620 574C540 594 470 562 400 584C320 608 230 612 160 582C94 552 60 500 66 440C70 400 74 366 62 330Z';
+const RIV='M528 318C470 300 440 340 392 326C340 308 310 320 262 330C200 342 160 318 50 338', RPT=[[528,318],[455,320],[392,326],[320,317],[262,330],[170,332],[50,338]];
+const PEAK=[[512,98],[566,104],[540,140],[556,250],[516,274],[566,318],[520,350],[560,392],[524,420],[532,556],[570,572]], GAPS=[[518,193],[564,199],[513,483],[559,489]];
+const TREE=[[205,185],[222,196],[335,185],[352,176],[205,378],[352,488],[370,498],[600,240],[615,250],[770,320],[785,330],[765,120],[780,112],[728,410],[742,420],[880,455],[895,447],[720,545],[185,500],[590,430]];
+const peak=(x,y,s=1,a='')=>`<g ${a} transform="translate(${x} ${y}) scale(${s})"><path d="M-46 26L-8-42Q0-54 8-42L46 26Q0 38-46 26Z" fill="#8d86a6"/><path d="M0-51Q5-48 8-42L46 26Q22 33 6 32L-4 2L6-14Z" fill="#6b6488"/><path d="M-19-22L-8-42Q0-54 8-42L19-22L8-27L0-17L-9-26Z" fill="#fff"/></g>`;
+const curve=l=>{const a=V[l.a],b=V[l.b],k=l.k==='river'||l.k==='pass'||free()?0:18,d=Math.hypot(b.x-a.x,b.y-a.y)||1;return[a,{x:(a.x+b.x)/2-(b.y-a.y)/d*k,y:(a.y+b.y)/2+(b.x-a.x)/d*k},b]};
+const at=(q,t)=>({x:(1-t)**2*q[0].x+2*t*(1-t)*q[1].x+t*t*q[2].x,y:(1-t)**2*q[0].y+2*t*(1-t)*q[1].y+t*t*q[2].y});
+const dstr=q=>`M${q[0].x} ${q[0].y}Q${q[1].x} ${q[1].y} ${q[2].x} ${q[2].y}`;
+const living=()=>V.map((_,i)=>i).filter(i=>alive(S.b,i));
+function cell(i,on){let P=[[0,0],[1000,0],[1000,620],[0,620]];const p=V[i];
+  for(const j of on){if(j===i)continue;const q=V[j],f=z=>(z[0]-(p.x+q.x)/2)*(q.x-p.x)+(z[1]-(p.y+q.y)/2)*(q.y-p.y),o=[];
+    P.forEach((u,k)=>{const w=P[(k+1)%P.length],a=f(u),b=f(w);if(a<=0)o.push(u);if(a*b<0){const t=a/(a-b);o.push([u[0]+(w[0]-u[0])*t,u[1]+(w[1]-u[1])*t])}});P=o}
+  return P.map(z=>z.map(Math.round).join()).join(' ')}
+const icon={road:'<path d="M-11 13L-4-13H4L11 13Z" fill="#7a5a3a"/><path d="M0-9V-4M0 1V8" stroke="#fff" stroke-width="3"/>',bridge:'<path d="M-15 8V-2Q0-16 15-2V8H9Q0-6-9 8Z" fill="#a5522f"/>',pass:'<path d="M-16 12L-6-10L0 0L6-10L16 12Z" fill="#6b6488"/><path d="M-4 13L0-1L4 13Z" fill="#ffd257"/>',village:'<path d="M-13 0L0-13L13 0V13H-13Z" fill="#c4472b"/><path d="M-4 13V4H4V13Z" fill="#fff"/>',
+ look:'<circle r="9" cx="-2" cy="-3" fill="#cdeaf2" stroke="#15333b" stroke-width="3.5"/><path d="M5 5L13 13" stroke="#15333b" stroke-width="5" stroke-linecap="round"/>',mount:'<path d="M-15 12L-2-13H2L15 12Z" fill="#6b6488"/><path d="M-6-5L-2-13H2L6-5L0-2Z" fill="#fff"/>',erase:'<path d="M-9-9L9 9M9-9L-9 9" stroke="#d63f22" stroke-width="5" stroke-linecap="round"/>',river:'<path d="M-15 0Q-8-9 0 0T15 0" fill="none" stroke="#2f94c4" stroke-width="7" stroke-linecap="round"/>',star:'<path d="M0-14L4-4L14-4L6 3L9 13L0 7L-9 13L-6 3L-14-4L-4-4Z" fill="#ffd257" stroke="#8a5b00" stroke-width="2"/>'};
+const canPass=()=>S.level>1||S.turn===4;
+function markers(){
+  if(S.stage!=='build')return'';let o='';
+  const m=(k,i,x,y,label)=>{const on=S.b[k].has(i),mine=S.fresh.some(q=>q[0]===k&&q[1]===i);if(on&&!mine||!on&&S.coins<COST[k])return'';return`<g class="mk" role="button" tabindex="0" data-k="${k}" data-i="${i}" aria-label="${on?'Remove':'Build'} ${label}" transform="translate(${x} ${y})"><circle r="31" fill="transparent"/><circle class="face" r="22" fill="${on?'#ffd257':'#fffdf8'}" stroke="#15333b" stroke-width="3" ${on?'':'stroke-dasharray="6 5"'}/><g transform="scale(.95)">${icon[k]}</g></g>`};
+  for(const l of L){if(!alive(S.b,l.a)||!alive(S.b,l.b)||S.level===1&&S.turn<4&&V[l.a].side==='E')continue;const p=at(curve(l),.5),n=V[l.a].name+' to '+V[l.b].name;
+    if(l.k==='river')o+=m('bridge',l.i,p.x,p.y,'bridge, '+n);else if(l.k==='pass'){if(canPass())o+=m('pass',l.i,p.x,p.y,'mountain pass, '+n)}else o+=m('road',l.i,p.x,p.y,'road, '+n)}
+  V.forEach((v,i)=>{if(v.spot&&(S.level!==1||v.side==='W'))o+=m('village',i,v.x+(S.b.village.has(i)?38:0),v.y-(S.b.village.has(i)?28:0),'village at '+v.name)});return o}
+const pill=i=>full(lens,S.d.c[i][lens]);
+function meter(i){const f=S.f;if(!f||lens!==f.t||S.d.c[i][f.t]===f.n||!S.d.m[i])return'';const p=Math.min(1,S.d.m[i]/NEED)*56;return`<rect x="-30" y="40" width="60" height="11" rx="5.5" fill="#fff" stroke="#15333b" stroke-width="2"/><rect x="-28" y="42" width="${p}" height="7" rx="3.5" fill="${COL[f.n]}"/>`}
+function village(i){const v=V[i],n=esc(pill(i)),w=Math.max(60,pill(i).length*9.4+20),c=S.d.c[i],sp=S.f&&lens===S.f.t&&c[lens]===S.f.n;
+  return`<g class="vil" role="button" tabindex="0" data-v="${i}" aria-label="${esc(v.name)}: ${esc(c.map((x,t)=>LABEL[t]+' '+nm(t,x)).join(', '))}" transform="translate(${v.x} ${v.y})"><circle r="44" cy="-4" fill="transparent"/>${S.pickA===i?'<circle r="50" cy="-4" fill="none" stroke="#ff6b4a" stroke-width="6" stroke-dasharray="10 7"/>':''}${S.level===3&&i===SKY?'<path d="M38-46V-4" stroke="#15333b" stroke-width="4"/><path d="M40-46L68-37L40-28Z" fill="#e8452a" stroke="#15333b" stroke-width="2"/>':''}
+  <ellipse cx="4" cy="8" rx="40" ry="9" fill="#15333b" opacity=".22"/><path d="M-34 6V-10H-10V6Z" fill="#fff3dc"/><path d="M-39-9L-22-25L-5-9Z" fill="#b5533a"/><path d="M10 6V-9H33V6Z" fill="#f3e2c2"/><path d="M5-8L21-23L38-8Z" fill="#94412c"/><path d="M-15 8V-16H15V8Z" fill="#fffaf0"/><path d="M-21-14L0-36L21-14Z" fill="#d9694b"/><path d="M0-36L21-14H4Z" fill="#b5533a"/><path d="M-5 8V-5H5V8Z" fill="#5b3a29"/>
+  <g id="mt${i}">${meter(i)}</g><g id="pl${i}"><rect x="${-w/2}" y="12" width="${w}" height="25" rx="12.5" fill="${COL[c[lens]]}" stroke="${sp?'#fff':'#15333b'}" stroke-width="${sp?4:2}"/><text y="30" text-anchor="middle" font-size="17" font-weight="800" fill="#15262b">${n}</text></g>
+  <text y="-42" text-anchor="middle" font-size="18" font-weight="700" fill="#15262b" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Fredoka,Nunito,sans-serif">${esc(v.name)}</text></g>`}
+const river=()=>!free()||S.river;
+function links(){return L.filter(l=>alive(S.b,l.a)&&alive(S.b,l.b)).map(l=>{const d=dstr(curve(l)),b=S.b,dot=(w,a,o)=>`<path d="${d}" stroke="#6d5a3c" stroke-width="${w}" stroke-dasharray="${a}" stroke-linecap="round" fill="none" opacity="${o}"/>`,road=`<path d="${d}" stroke="#7a5a3a" stroke-width="15" fill="none"/><path d="${d}" stroke="#f2dcae" stroke-width="10" fill="none"/>`,br=`<path d="${d}" stroke="#8a4526" stroke-width="16" fill="none"/><path d="${d}" stroke="#d98a52" stroke-width="10" stroke-dasharray="7 3" fill="none"/>`;
+  if(l.road)return l.k==='river'?br:road;if(l.shut)return dot(4,'2 14',.35);
+  if(l.k==='pass')return b.pass.has(l.i)?road:'';if(l.k==='river')return b.bridge.has(l.i)?br:dot(4,'2 12',.45);
+  return b.road.has(l.i)?road:l.k==='far'?dot(4,'3 14',.75):dot(5,'8 9',.75)}).join('')}
+function draw(){
+  const on=living(),cells=on.map(i=>[i,cell(i,on)]),mts=free()?S.mt.map((p,i)=>peak(p[0],p[1],1,`class="mtn" data-m="${i}"`)):PEAK.map(p=>peak(...p)).concat(L.filter(l=>l.k==='pass').map((l,k)=>S.b.pass.has(l.i)?'':peak(...GAPS[k*2],.85)+peak(...GAPS[k*2+1],.85)));
+  $('#map').innerHTML=`<defs><clipPath id="isle"><path d="${ISLE}"/></clipPath><linearGradient id="rv" x2="0" y2="1"><stop stop-color="#5cc4e6"/><stop offset="1" stop-color="#2f94c4"/></linearGradient>${texDefs()}</defs>
+  <path d="${ISLE}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="44"/><path d="${ISLE}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="22"/><path d="${ISLE}" transform="translate(0 12)" fill="#8a6a3e"/><path id="land" d="${ISLE}" fill="#f7e6b8"/>
+  <g clip-path="url(#isle)" pointer-events="none"><g stroke="#fff" stroke-opacity=".55" stroke-width="3">${cells.map(([i,p])=>`<polygon id="ce${i}" points="${p}" fill="${paint(lens,S.d.c[i][lens])}"/>`).join('')}</g><path d="${ISLE}" fill="none" stroke="#f7e6b8" stroke-width="22"/>${river()?`<path d="${RIV}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="30"/><path d="${RIV}" fill="none" stroke="url(#rv)" stroke-width="22" stroke-linecap="round"/>`:''}</g>
+  <g pointer-events="none">${links()}${free()?'':TREE.map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-2 4V12H2V4Z" fill="#6b4a2f"/><circle r="10" cy="-3" fill="#3c8a5a"/><path d="M0-13A10 10 0 0 1 0 7Q6-3 0-13Z" fill="#2c6e47"/></g>`).join('')}</g>
+  <g>${mts.join('')}</g><g>${on.map(village).join('')}</g><g id="walk" pointer-events="none"></g>${markers()}`;
+  $('#lens').innerHTML=LABEL.map((x,t)=>`<button data-t="${t}" aria-pressed="${t===lens}" aria-label="Show ${x.toLowerCase()} on the big map">${x}<svg viewBox="0 0 1000 620" aria-hidden="true"><g clip-path="url(#isle)">${cells.map(([i,p])=>`<polygon id="mi${t}-${i}" points="${p}" fill="${paint(t,S.d.c[i][t],1)}" stroke="#fff" stroke-width="8"/>`).join('')}${river()?`<path d="${RIV}" fill="none" stroke="#2f94c4" stroke-width="22"/>`:''}</g>${free()?S.mt.map(p=>`<path d="M${p[0]-40} ${p[1]+30}L${p[0]} ${p[1]-45}L${p[0]+40} ${p[1]+30}Z" fill="#6b6488"/>`).join(''):`<path d="M545 70L520 270L550 400L545 575" fill="none" stroke="#6b6488" stroke-width="44" stroke-linejoin="round"/>`}</svg><small id="ct${t}">${kinds(t)}</small></button>`).join('');
+  $('#nav').innerHTML=[1,2,3,4].map(r=>`<button data-r="${r}" ${r>unlocked?'disabled':''} aria-current="${r===S.level}">${r<4?r+'. ':''}${LEVEL[r]}</button>`).join('');
+  goal()}
+function goal(){const g=$('#goal'),n=S.level;g.hidden=free();if(free())return;const won=n===3&&S.d.c[SKY][2]===0;
+  g.innerHTML=`<svg viewBox="0 0 92 60" aria-hidden="true"><rect width="92" height="60" fill="${paint(S.f.t,S.f.n)}"/></svg><span>${[,'Goal: help the Frog Song reach as many villages as you can','Goal: get Hollow’s honey cake over the mountain and into as many villages as you can',won?'Delivered! Skylark has the Zigzag pattern':'Goal: get Reed’s Zigzag pattern to Skylark, the village with the red flag'][n]}</span>`}
+const kinds=t=>{const n=new Set(living().map(i=>S.d.c[i][t])).size;return n+(n===1?' kind':' kinds')};
+// During a run only colors, labels and bars change, so walkers keep moving.
+function touch(i,t){const c=S.d.c[i][t],m=$(`#mi${t}-${i}`);if(m){m.setAttribute('fill',paint(t,c,1));m.classList.remove('blink');void m.getBoundingClientRect();m.classList.add('blink')}const k=$('#ct'+t);if(k)k.textContent=kinds(t);
+  bar(i);if(t!==lens||!$('#pl'+i))return;$('#ce'+i).setAttribute('fill',paint(t,c));const g=$('#pl'+i),n=pill(i),w=Math.max(60,n.length*9.4+20),r=g.children[0],sp=S.f&&lens===S.f.t&&c===S.f.n;
+  r.setAttribute('x',-w/2);r.setAttribute('width',w);r.setAttribute('fill',COL[c]);r.setAttribute('stroke',sp?'#fff':'#15333b');r.setAttribute('stroke-width',sp?4:2);g.children[1].textContent=n;g.classList.remove('pop');void g.getBoundingClientRect();g.classList.add('pop')}
+function bar(i){const e=$('#mt'+i);if(e)e.innerHTML=meter(i)}
+function clock(g=0,tot=0){$('#clock').textContent=g?`Generation ${g}`:'';$('#prog').style.width=tot?Math.min(1,g/tot)*100+'%':0}
+
+// ---------- Running the island ----------
+let speed=1,paused=false,running=false;
+function apply(e){if(e.invent){S.d.c[e.v][e.t]=e.now;touch(e.v,e.t);return}if(e.to<0)return;if(e.focus){S.d.m[e.to]=e.m;if(e.ok){S.d.c[e.to][e.t]=e.now;touch(e.to,e.t)}else bar(e.to)}else if(e.ok){S.d.c[e.to][e.t]=e.now;touch(e.to,e.t)}
+  if(e.ok&&e.focus)goal();if(e.ok&&e.t===0&&(e.focus||free()))jingle(e.now);live()}
+function halt(){cancelAnimationFrame(raf);running=false;S.d=clone(S.w)}
+function play(G,then){ // G generations, or Infinity in free play
+  running=true;paused=false;const r=rng(++seedN*7919),base=S.gen||0;let g=0,evs=[],last=performance.now(),T=0,t0=0;S.log=[];
+  const next=()=>{const all=step(S.w,S.b,r,S.f);g++;S.gen=base+g;S.log.push(...all);clock(S.gen,G===Infinity?0:(S.level===1?20:16));t0=T;let gray=0;const W=$('#walk');W.innerHTML='';
+    evs=all.filter(e=>e.invent||e.to>=0||gray++<3).map((e,k,a)=>({...e,s:e.invent?BEAT*.8:(BEAT-WALK-150)*k/Math.max(1,a.length-1||1),d:e.invent?0:WALK}));
+    if(quiet){evs.forEach(apply);evs=[]}
+    evs.forEach(e=>{if(e.invent)return;const o=document.createElementNS('http://www.w3.org/2000/svg','g'),show=e.focus||free()&&e.to>=0,c=show?(e.focus?S.f.n:e.now):0;o.setAttribute('opacity',0);
+      o.innerHTML=(show?`<rect x="-14" y="-48" width="28" height="24" rx="7" fill="${COL[c]}" stroke="#15333b" stroke-width="2.5"/><text y="-30" text-anchor="middle" font-size="17" font-weight="800" fill="#15262b">${LABEL[e.t][0]}</text>`:'')+`<ellipse cy="3" rx="9" ry="3" fill="#15333b" opacity=".3"/><path d="M-8 2Q-8-14 0-14Q8-14 8 2Z" fill="${show?'#c4472b':'#7d8f94'}" stroke="#15333b" stroke-width="2"/><circle cy="-17" r="6" fill="#e9b48a" stroke="#15333b" stroke-width="2"/>`;W.append(o);e.o=o;const l=L.find(x=>x.i===e.l);e.q=curve(l);e.rev=l.a!==e.from})};
+  const frame=now=>{const dt=Math.min(now-last,100);last=now;if(!paused){T+=dt*speed;const t=T-t0;
+      for(const e of evs){if(e.done||t<e.s)continue;const p=e.d?Math.min(1,(t-e.s)/e.d):1;
+        if(e.o){const z=at(e.q,e.rev?1-p:p);e.o.setAttribute('opacity',1);e.o.setAttribute('transform',`translate(${z.x} ${z.y-Math.abs(Math.sin(p*18))*4})`)}
+        if(p===1){e.done=1;e.o&&e.o.remove();apply(e)}}
+      if(t>=BEAT){if(g>=G){halt();draw();then();return}next()}}
+    raf=requestAnimationFrame(frame)};
+  next();live();raf=requestAnimationFrame(frame)}
+const count=()=>living().filter(i=>S.d.c[i][S.f.t]===S.f.n).length, it=()=>full(S.f.t,S.f.n), theIt=()=>'the '+(S.f.t===1?nm(1,S.f.n).toLowerCase():it());
+function live(){const e=$('#live');if(e&&S.f){const n=count();e.textContent=`${n} ${n===1?'village has':'villages have'} ${theIt()}`}}
+
+// ---------- Why did that happen? Reads what really happened this turn. ----------
+function why(){const f=S.f,c=S.w.c,on=living(),got=S.log.filter(e=>e.focus&&e.ok),out=[],bad=[],name=i=>V[i].name;
+  for(const e of got){const l=L[e.l],k=l.k==='pass'?'pass':S.b.bridge.has(e.l)?'bridge':S.b.road.has(e.l)?'road':e.s>=2?'similar':'path',A=name(e.from),B=name(e.to);
+    out.push({k,b:S.fresh.some(q=>q[1]===e.l)?1:0,p:{pass:`${B} learned it from ${A} because the mountain pass was open.`,bridge:`${B} learned it from ${A}. The bridge made it easy to cross the river, so they met often.`,road:`${B} learned it from ${A}. The road meant more visits.`,similar:`${B} learned it from ${A}. They already shared ${e.s} other customs, so it felt familiar.`,path:`${B} learned it from ${A} after several visits along the path.`}[k]})}
+  for(const l of L){if(!alive(S.b,l.a)||!alive(S.b,l.b))continue;const ha=c[l.a][f.t]===f.n,hb=c[l.b][f.t]===f.n;if(ha===hb)continue;const A=ha?l.a:l.b,B=ha?l.b:l.a,s=alike(c[A],c[B],f.t),m=S.w.m[B];
+    const k=l.k==='pass'&&!S.b.pass.has(l.i)?'mountain':l.k==='river'&&!S.b.bridge.has(l.i)?'river':s<1?'different':l.k==='far'&&!S.b.road.has(l.i)?'far':'time';
+    bad.push({k,B,o:{different:0,far:1,river:2,mountain:3,time:4}[k],p:{mountain:`It hasn’t reached ${name(B)}. Nobody can cross the mountains there.`,river:`It hasn’t reached ${name(B)} yet. Without a bridge, few people cross the river from ${name(A)}.`,different:`${name(B)} is slow to copy it. Right now ${name(A)} and ${name(B)} have no other customs in common, so it feels strange.`,far:`It hasn’t reached ${name(B)} yet. The path from ${name(A)} is long, so visits are rare.`,time:m>0?`${name(B)} has started hearing it, but not often enough yet. Its bar is still filling.`:`${name(B)} hasn’t heard it yet, but it’s next door to ${name(A)}.`}[k]})}
+  out.sort((a,b)=>b.b-a.b);bad.sort((a,b)=>a.o-b.o);const seen=new Set,good=out.filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,2),stuck=bad.filter((x,i,a)=>!on.some(j=>0)&&a.findIndex(y=>y.k===x.k)===i).slice(0,good.length>1?1:2);
+  const lines=[...good,...stuck],main=(S.turn%2&&good[0]||stuck[0]||good[0]||{k:'time'}).k,order=[...new Set([main,...lines.map(x=>x.k)])];
+  if(!S.turn)return{lines:lines.map(x=>x.p),real:REAL[main]};
+  const left=STORY.map((x,i)=>i).filter(i=>STORY[i].t===f.t&&!S.used.includes(i));let pick=-1;for(const k of order){pick=left.find(i=>STORY[i].why.includes(k))??-1;if(pick>=0)break}const match=pick>=0;if(!match)pick=left[0]??STORY.findIndex(x=>x.t===f.t);S.used.push(pick);
+  return{lines:lines.length?lines.map(x=>x.p):[`Every village now has ${theIt()}.`],real:REAL[match?order.find(k=>STORY[pick].why.includes(k)):main],story:STORY[pick],match}}
+
+// ---------- The step-by-step panel ----------
+const HELP={road:'<b>Road.</b> Neighbors visit more often.',bridge:'<b>Bridge.</b> People can cross the river easily.',pass:'<b>Mountain pass.</b> Opens a way through.',village:'<b>New village.</b> Adds a stop between neighbors.'};
+const kit=a=>`<ul class="kit">${a.map(k=>`<li><svg viewBox="-18 -18 36 36" aria-hidden="true">${icon[k]}</svg><span>${HELP[k]} ${COST[k]} coin${COST[k]>1?'s':''}</span></li>`).join('')}</ul>`;
+const picks=(key,a)=>`<div class="pick" data-key="${key}">${a.map((x,i)=>`<button data-p="${i}" aria-pressed="${S[key]===i}">${x}</button>`).join('')}</div>`;
+const rate=(key,lo,hi)=>`<div><div class="rate" data-key="${key}">${[1,2,3,4,5].map(n=>`<button data-p="${n}" aria-pressed="${S[key]===n}" aria-label="${n} out of 5">${n}</button>`).join('')}</div><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`;
+const btn=(a,t,cls='go',dis)=>`<button class="${cls}" data-a="${a}" ${dis?'disabled':''}>${t}</button>`;
+const turnBar=()=>S.turn?`<div class="turn">Turn ${S.turn} of 4, same island ${[1,2,3,4].map(i=>`<i class="${i<=S.turn?'on':''}"></i>`).join('')}</div>`:'';
+const EXPECT=()=>S.level===3&&!skyHas()?['It gets all the way to Skylark this turn','It gets closer to Skylark','It stays about where it is']:['It reaches no new villages','It reaches 1 new village','It reaches 2 or more new villages'];
+const skyHas=()=>S.w.c[SKY][S.f.t]===S.f.n;
+const FRAMES=()=>S.level===2?['The food got stuck at ___ because…','These two villages are alike because…','Next turn I want to build ___ because…']:S.level===3?['The hardest part of the route is…','My build helped (or didn’t help) because…','Next turn I want to build ___ because…']:[S.turn?'My build helped (or didn’t help) because…':'It slowed down or stopped at ___ because…','It moved fastest where…','Next turn I want to build ___ because…'];
+const sheet=()=>`<ul class="kit"><li><svg viewBox="-18 -40 36 46"><rect x="-13" y="-38" width="26" height="20" rx="6" fill="${COL[S.f.n]}" stroke="#15333b" stroke-width="2"/><path d="M-8 2Q-8-14 0-14Q8-14 8 2Z" fill="#c4472b"/><circle cy="-13" r="5" fill="#e9b48a"/></svg><span><b>Red travelers</b> bring ${theIt()}.</span></li><li><svg viewBox="-18 -22 36 28"><path d="M-8 2Q-8-14 0-14Q8-14 8 2Z" fill="#7d8f94"/><circle cy="-15" r="5" fill="#e9b48a"/></svg><span><b>Gray travelers</b> are visiting. Sometimes they share other customs.</span></li><li><svg viewBox="-34 -14 68 28"><rect x="-32" y="-9" width="64" height="18" rx="9" fill="#fff" stroke="#15333b" stroke-width="4"/><rect x="-28" y="-5" width="34" height="10" rx="5" fill="${COL[S.f.n]}"/></svg><span><b>The bar under a village</b> fills each time people there hear about it. When it’s full, they make it their own.</span></li></ul>`;
+function panel(){if(free())return freePanel();const n=S.level,s=S.stage;let h='';
+  if(s==='intro')h=[,`<h2>Follow the song</h2><p>Every village has its own song, food, pattern and greeting. The four small maps show all of them. In this level, follow just one thing: <b>the song</b>.</p><p>Only <b>Reed</b> knows the <b>Frog Song</b>. You’ll hear it while you play. Tap any other village to hear its song.</p>${btn('brief','OK, I’m ready')}`,
+   `<h2>Food over the mountain</h2><p>This is a new island. This time, follow <b>a food</b>. Hollow bakes a tasty <b>honey cake</b>.</p><p>There are two places to open a mountain pass. Tap the villages near each one. Which neighbors already have something in common?</p>${btn('start','OK, let’s build')}`,
+   `<h2>Special delivery</h2><p>This is a new island. This time, follow <b>a pattern</b>. Skylark, the village with the red flag, is having a festival. They want flags in Reed’s <b>Zigzag pattern</b>.</p><p>You have four turns. Plan a route and get it there!</p>${btn('start','OK, plan the route')}`][n];
+  if(s==='brief')h=`${turnBar()}<h2>What to watch for</h2>${sheet()}${btn('run','OK, start the travelers')}`;
+  if(s==='build')h=`${turnBar()}<h2>${S.turn===1?'Build something':'Keep building'}</h2><div class="coins" aria-label="${S.coins} coins">${Array.from({length:S.coins},()=>'<i></i>').join('')} ${S.coins?`${S.coins} coin${S.coins>1?'s':''}`:'No coins left'}</div><p>Tap a circle on the map to build. ${S.turn>1?'Everything from last turn is still here.':'Tap it again to take it back.'} You can also save coins for later.</p>${n===1&&S.turn===4?'<p><b>New this turn:</b> you can open a mountain pass!</p>':''}${kit(['road','bridge',...(canPass()?['pass']:[]),'village'])}${btn('guess','My plan is ready')}`;
+  if(s==='guess')h=`${turnBar()}<h2>What do you expect?</h2>${picks('expect',EXPECT())}<div class="ask"><h3>How sure are you?</h3>${rate('conf','Just a guess','Very sure')}</div>${btn(S.turn===1&&n>1?'brief':'run','Go!','go',S.expect==null||!S.conf)}${btn('back','Change my plan','')}`;
+  if(s==='run')h=`${turnBar()}<h2>Watch the travelers</h2><p class="big" id="live" style="font-size:22px;font-weight:600"></p>${sheet()}<div class="row">${btn('pause',paused?'Keep going':'Pause','')}${btn('fast',speed>1?'Normal speed':'Speed up','')}</div>`;
+  if(s==='done')h=`${turnBar()}<h2>The travelers are resting</h2><p class="big" id="live" style="font-size:22px;font-weight:600"></p><p>Take a good look at the map and the four small maps. What changed?</p>${btn('look','OK, I’ve looked')}`;
+  if(s==='rate')h=`${turnBar()}<h2>${changed()}</h2><p>You expected: ${EX}</p><div class="ask"><h3>How close was it to what you expected?</h3>${rate('match','Something new','Very close')}</div>${btn('why','See why','go',!S.match)}`;
+  if(s==='why'){const w=S.why;h=`${turnBar()}<h2>Why did that happen?</h2>${w.lines.map(x=>`<p>${x}</p>`).join('')}<p><b>In real life:</b> ${w.real}</p>${w.story?`<div class="story"><h3>True story: ${w.story.h}</h3><p>${w.story.p}</p></div>`:''}<div class="ask"><h3>Think or talk</h3><p class="note">Finish one out loud or in your head. With a partner? Each finish one and compare.</p>${picks('starter',FRAMES())}</div>${btn('next',S.turn===4?'See how the level went':'OK, next turn')}`}
+  if(s==='end')h=endCard();
+  $('#panel').innerHTML=h;live()}
+let EX='';
+function changed(){const a=S.hist[S.hist.length-2],b=S.hist[S.hist.length-1],d=b-a;return S.level===3&&S.won===S.turn?'Skylark has the Zigzag pattern!':d>0?`${d} new village${d>1?'s have':' has'} ${theIt()}!`:'No new villages this time'}
+function endCard(){const mx=Math.max(...S.hist),big=[,'Songs move with people. Where people meet often, a song travels fast. Where a river or mountain is in the way, it waits.','Opening a path is only the first step. People copy more easily when they already have something in common, and visiting makes neighbors more alike.','A long journey is many small steps. One slow spot can hold up the whole trip.'][S.level];
+  let x='';if(S.level===3){const y=S.many,k=y.filter(Boolean).length;x=`<h3>${skyHas()?'Delivered!':'So close. Skylark is still waiting.'} What if 20 other islands used your same plan?</h3><div class="world" role="img" aria-label="${k} of 20 delivered">${y.map(z=>`<i class="${z?'y':''}"></i>`).join('')}</div><p>It would work on <b>${k} of 20</b>. ${k>=14?'That’s a very strong plan.':k>=8?'That’s a good plan. Could another route work even more often?':'What would you build first next time?'}</p>`}
+  return`<h2>Level ${S.level} complete</h2><h3>Villages with ${theIt()}</h3><div class="bars">${S.hist.map((v,i)=>`<span>${i?S.level===1&&i===1?'First look':'Turn '+(S.level===1?i-1:i):'Start'}</span><i style="width:${v/mx*100}%"></i><span>${v}</span>`).join('')}</div>${x}<div class="ask"><h3>The big idea</h3><p>${big}</p></div><p>${S.level===3?'In free play, you make the island.':'The next level starts on a fresh island.'}</p>${btn('nextlevel',S.level===3?'OK, go to free play':'OK, next level')}${btn('retry','Play this level again','')}`}
+function head(){const h=$('#panel h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}const t=$('#panel').getBoundingClientRect().top;if(innerWidth<=900&&S.stage!=='run'&&S.stage!=='build'&&(t<0||t>innerHeight*.75))$('#panel').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'})}
+function toMap(){const y=$('#board').getBoundingClientRect().top;if(y<50)$('#board').scrollIntoView({behavior:quiet?'auto':'smooth'})}
+function newTurn(){S.turn++;S.coins+=CFG[S.level].coins[S.turn-1];S.fresh=[];S.expect=S.conf=S.match=S.starter=null;lens=S.f.t;go('build');toMap()}
+function replay(){const b=noBuild(),w=newWorld(levelStart(S.level)),r=rng(++seedN*7919);for(const t of S.plan){for(const[k,i]of t){b[k].add(i);if(k==='village')settle(w,i,b,S.f)}for(let g=0;g<GENS;g++)step(w,b,r,S.f)}return w.c[SKY][S.f.t]===S.f.n}
+const ACT={brief(){go('brief')},start(){newTurn()},guess(){lens=S.f.t;go('guess')},back(){S.expect=S.conf=null;go('build')},
+ run(){EX=S.expect==null?'':EXPECT()[S.expect].toLowerCase();lens=S.f.t;speed=1;S.stage='run';hideTip();if(S.turn)S.plan[S.turn-1]=S.fresh.slice();draw();paused=false;panel();toMap();
+  play(GENS+(S.turn?0:2),()=>{S.hist.push(count());if(S.level===3&&skyHas()&&!S.won)S.won=S.turn;S.stage='done';panel();head()})},
+ look(){S.why=why();S.turn?go('rate'):go('why')},
+ why(){notes.push({l:S.level,t:S.turn,b:S.fresh.map(([k,i])=>k==='village'?'a village at '+V[i].name:`a ${k==='pass'?'mountain pass':k} from ${V[L[i].a].name} to ${V[L[i].b].name}`).join(', ')||'nothing new',e:EX,x:changed(),c:S.conf,m:S.match,s:''});go('why')},
+ next(){if(S.turn<4)return newTurn();unlocked=Math.max(unlocked,S.level+1);if(S.level===3)S.many=Array.from({length:20},replay);go('end')},
+ nextlevel(){open(S.level+1);head();toMap()},retry(){open(S.level);head();toMap()},pause(){paused=!paused;panel()},fast(){speed=speed>1?1:2.5;panel()},
+ // free play
+ play(){if(running)halt();else{speed=1;play(Infinity)}draw();panel()},ffast(){speed=speed>1?1:2.5;panel()},rewind(){const was=S.birth;halt();if(was)S.w=clone(was);S.gen=0;S.d=clone(S.w);clock();draw();panel()},invent(){invent()},river(){edit(()=>{S.river=!S.river;relink()})},
+ big(){halt();bigIsland();draw();panel()},empty(){halt();emptyIsland();draw();panel()}};
+$('#panel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a)return ACT[b.dataset.a]();
+  if(b.dataset.tool){S.tool=b.dataset.tool;S.pickA=null;hideTip();draw();panel();const f=$(`[data-tool=${S.tool}]`);f&&f.focus({preventScroll:true});return}
+  if(b.dataset.p){const k=b.parentNode.dataset.key;S[k]=+b.dataset.p;if(k==='starter'&&S.turn&&notes.length)notes[notes.length-1].s=FRAMES()[S.starter];panel();const f=$(`[data-key=${k}] [data-p="${b.dataset.p}"]`);f&&f.focus({preventScroll:true})}};
+
+// ---------- Free play ----------
+const TOOLS={look:['Look and change','Tap a village to hear its song, rename it or change its customs.'],village:['Village','Tap any empty land to start a village.'],path:['Path and road','Tap two villages to join them. Do it again to turn the path into a road, and again to remove it.'],mount:['Mountain','Tap the land to raise a mountain. It blocks paths. Roads tunnel through.'],erase:['Erase','Tap a village or mountain to remove it.']};
+const NEWN=['Clover','Badger','Comet','Maple','Puddle','Sparrow','Tumble','Biscuit','Breeze','Copper','Violet','Acorn','Harbor','Pepper','Moss','Sunny','Thimble','Wren'];
+function freePanel(){const t=TOOLS[S.tool];$('#panel').innerHTML=`<h2>Free play</h2><p>It’s your island. Build anything, change anything, and see what spreads.</p>${btn('play',running?'Pause the travelers':'Start the travelers')}<div class="row">${btn('ffast',speed>1?'Normal speed':'Speed up','',!running)}${btn('rewind','Back to the start','',!S.gen)}</div>
+  <h3>Pick a tool, then tap the map</h3><div class="tools">${Object.keys(TOOLS).map(k=>`<button class="tool" data-tool="${k}" aria-pressed="${k===S.tool}"><svg viewBox="-18 -18 36 36" aria-hidden="true">${icon[k==='path'?'road':k]}</svg>${TOOLS[k][0]}</button>`).join('')}</div><p class="ask" id="toolhelp">${S.msg||t[1]}</p>
+  <button class="tool" data-a="invent" style="grid-auto-flow:column;justify-content:center;align-items:center;gap:10px"><svg viewBox="-18 -18 36 36" aria-hidden="true">${icon.star}</svg>Make your own song, food, pattern or greeting</button>
+  <h3>Your island</h3><div class="row">${btn('river',S.river?'Remove the river':'Add a river','')}${btn('big','Start with a big island','')}${btn('empty','Start with an empty island','')}</div>
+  <div class="ask"><h3>Things to try</h3><ul style="margin:0;padding-left:20px"><li>Make a song of your own and see how far it gets.</li><li>Build a village that never changes.</li><li>Split the island in two with mountains. Do the sides grow apart?</li><li>Get the whole island to share one greeting.</li></ul></div>`;S.msg=''}
+const cross=(p,q,r,s)=>{const o=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return o(p,q,r)*o(p,q,s)<0&&o(r,s,p)*o(r,s,q)<0};
+function relink(){L.forEach((l,i)=>{l.i=i;const a=V[l.a],b=V[l.b],p=[a.x,a.y],q=[b.x,b.y],d=Math.hypot(a.x-b.x,a.y-b.y);l.k=S.river&&RPT.some((z,k)=>k&&cross(p,q,RPT[k-1],z))?'river':d>240?'far':'path';
+  l.shut=S.mt.some(([x,y])=>{const t=Math.max(0,Math.min(1,((x-a.x)*(b.x-a.x)+(y-a.y)*(b.y-a.y))/(d*d||1)));return Math.hypot(a.x+t*(b.x-a.x)-x,a.y+t*(b.y-a.y)-y)<40})});S.w.k=[]}
+function edit(fn){const was=running;halt();fn();S.d=clone(S.w);S.birth=S.gen?S.birth:null;if(!S.gen||!S.birth||S.birth.c.length!==V.length){S.birth=clone(S.w)}draw();save();if(was)play(Infinity);panel()}
+function world4(c){S.w=newWorld(c);S.d=clone(S.w);S.gen=0;S.birth=clone(S.w);clock();relink();save()}
+const rnd=n=>Math.floor(Math.random()*n), rndC=()=>[1+rnd(7),1+rnd(7),1+rnd(7),1+rnd(7)];
+function bigIsland(){S.river=true;S.mt=PEAK.concat(GAPS).map(p=>[p[0],p[1]]);baseMap();V=V.slice(0,12).map(v=>({...v,spot:false}));L=L.filter(l=>l.a<12&&l.b<12).map(l=>({a:l.a,b:l.b,road:false}));world4(V.map(rndC))}
+function emptyIsland(){S.river=false;S.mt=[];V=[];L=[];S.tool='village';world4([])}
+function openFree(){S={level:4,stage:'free',f:null,b:noBuild(),tool:'look',mt:[],river:true,pickA:null,gen:0};lens=0;speed=1;let ok=false;
+  try{const d=JSON.parse(localStorage.getItem('wst-free'));if(d&&d.V){V=d.V;L=d.L;S.mt=d.mt;S.river=d.river;if(d.mine)setMine(d.mine);world4(d.c);ok=true}}catch{}if(!ok)bigIsland();draw();panel();nowPlaying()}
+function save(){if(free())try{localStorage.setItem('wst-free',JSON.stringify({V,L,mt:S.mt,river:S.river,c:S.w.c,mine:MINE}))}catch{}}
+function drop(v){V.splice(v,1);S.w.c.splice(v,1);S.w.m.splice(v,1);if(S.birth)S.birth=null;L=L.filter(l=>l.a!==v&&l.b!==v).map(l=>({...l,a:l.a-(l.a>v),b:l.b-(l.b>v)}));relink()}
+function freeTap(t,e){const v=t.closest('.vil'),m=t.closest('.mtn'),svg=$('#map'),z=svg.createSVGPoint();z.x=e.clientX||0;z.y=e.clientY||0;const p=z.matrixTransform(svg.getScreenCTM().inverse()),land=$('#land').isPointInFill?.(p)??true,i=v?+v.dataset.v:-1;
+  if(S.tool==='look'){if(v)show(i);else hideTip();return}hideTip();
+  if(S.tool==='erase'){if(v)edit(()=>drop(i));else if(m)edit(()=>{S.mt.splice(+m.dataset.m,1);relink()});return}
+  if(S.tool==='path'){if(!v)return;if(S.pickA==null){S.pickA=i;draw();S.msg=`Now tap the village to join to ${esc(V[i].name)}.`;panel();return}const a=S.pickA;S.pickA=null;if(a===i){draw();panel();return}
+    edit(()=>{const l=L.find(l=>l.a===a&&l.b===i||l.a===i&&l.b===a);if(!l){L.push({a,b:i,road:false});relink();if(L[L.length-1].shut)S.msg='A mountain blocks this path. Tap both villages again to build a road through it.'}else if(!l.road)l.road=true;else{L=L.filter(x=>x!==l);relink()}});return}
+  if(!e.clientX&&!e.clientY||!land)return;
+  if(S.tool==='village'){if(v||V.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<85)){S.msg='That’s too close to another village. Try a bit farther away.';panel();return}if(V.length>=20){S.msg='The island is full! Erase a village to make room.';panel();return}
+    edit(()=>{const used=V.map(q=>q.name);V.push({name:NEWN.find(n=>!used.includes(n))||'Village '+(V.length+1),x:Math.round(Math.max(90,Math.min(910,p.x))),y:Math.round(Math.max(95,Math.min(540,p.y))),spot:false,side:''});S.w.c.push(rndC());S.w.m.push(0)});return}
+  if(S.tool==='mount'&&S.mt.length<40&&!V.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<60))edit(()=>{S.mt.push([Math.round(p.x),Math.round(p.y)]);S.mt.sort((a,b)=>a[1]-b[1]);relink()})}
+// Player-made customs live in slot 8 of each list
+let MINE={n:['','','',''],g:[0,2,3,2,4,3,1,-1]};const PENT=['C5','D5','E5','G5','A5','C6'];
+function setMine(m){MINE=m;m.n.forEach((n,t)=>NAMES[TYPES[t]][8]=n||'My '+LABEL[t].toLowerCase());TUNES[8].ld=[...Array(4)].map(()=>m.g.map(x=>x<0?'.':PENT[x]).join(' ')).join(' ')}setMine(MINE);
+function invent(){stopSong();$('#inv').innerHTML=`<h2>Make your own</h2><p>Name them, then choose a village to start using them. New ideas are catchy, so they often spread.</p><div class="mine">${LABEL.map((l,t)=>`<label for="my${t}">${l}</label><input type="text" id="my${t}" maxlength="14" value="${esc(MINE.n[t])}" placeholder="Name your ${l.toLowerCase()}">`).join('')}</div>
+  <h3>Write your tune</h3><p>Tap squares to choose notes. High notes are at the top.</p><div class="grid">${[5,4,3,2,1,0].map(r=>MINE.g.map((x,c)=>`<button data-r="${r}" data-c="${c}" aria-pressed="${x===r}" aria-label="Beat ${c+1}, note ${PENT[r]}"></button>`).join('')).join('')}</div>
+  <div class="row"><button data-x="play">Play my tune</button><button data-x="rand">Surprise me</button></div><div class="mine"><label for="mv">Start in</label><select id="mv" style="font:700 16px Nunito,sans-serif;min-height:44px;color:inherit;background:var(--tint);border-radius:10px">${V.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')||'<option value="-1">Build a village first</option>'}</select></div>
+  <p class="note">Only the ones you name will be used.</p><div class="row"><button class="go" data-x="ok">Put it on the island</button><button data-x="no">Close</button></div>`;if(!$('#inv').open)$('#inv').showModal()}
+const keep=()=>{const m={n:LABEL.map((_,t)=>$('#my'+t).value.trim()),g:MINE.g};setMine(m)};
+$('#inv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){const c=+b.dataset.c,r=+b.dataset.r;MINE.g[c]=MINE.g[c]===r?-1:r;document.querySelectorAll('.grid button').forEach(x=>x.setAttribute('aria-pressed',MINE.g[+x.dataset.c]===+x.dataset.r));setMine(MINE);return}
+  const x=b.dataset.x;if(x==='rand'){keep();MINE.g=MINE.g.map(()=>rnd(7)-1);setMine(MINE);invent();playSong(8,null,2)}else if(x==='play'){if(muted)setMute(false);playSong(8,null,4)}
+  else{keep();stopSong();$('#inv').close();const v=+$('#mv').value;if(x==='ok'&&v>=0)edit(()=>{MINE.n.forEach((n,t)=>{if(n){S.w.c[v][t]=8;if(S.birth&&S.birth.c[v])S.birth.c[v][t]=8}});const t=MINE.n.findIndex(Boolean);if(t>=0){lens=t;S.msg=`${esc(V[v].name)} has your new idea. Start the travelers and see where it goes!`}else S.msg='Give at least one of them a name first.'});else save()}};
+
+// ---------- Tapping the map ----------
+function tapMap(t,e){if(free())return freeTap(t,e);const m=t.closest('.mk'),v=t.closest('.vil');
+  if(m){const{k,i}=m.dataset,s=S.b[k],n=+i;hideTip();if(s.has(n)){s.delete(n);S.coins+=COST[k];S.fresh=S.fresh.filter(q=>!(q[0]===k&&q[1]===n));if(k==='village')S.fresh=S.fresh.filter(q=>{if(q[0]!=='village'&&(L[q[1]].a===n||L[q[1]].b===n)){S.b[q[0]].delete(q[1]);S.coins+=COST[q[0]];return false}return true})}
+    else if(S.coins>=COST[k]){s.add(n);S.coins-=COST[k];S.fresh.push([k,n]);if(k==='village'){settle(S.w,n,S.b,S.f);S.d=clone(S.w)}}draw();panel();const f=$(`.mk[data-k=${k}][data-i="${i}"]`);f&&f.focus({preventScroll:true})}
+  else if(v)show(+v.dataset.v);else hideTip()}
+// Tapping a village plays its song if sound is on.
+function show(i){const T=$('#tip'),v=V[i],c=S.d.c[i],ed=free();stopSong();playSong(c[0]);
+  const near=L.filter(l=>(l.a===i||l.b===i)&&alive(S.b,l.a)&&alive(S.b,l.b)&&!(S.level===1&&l.k==='pass')).map(l=>l.a===i?l.b:l.a);
+  T.innerHTML=ed?`<label for="vn"><b>Village name</b></label><input type="text" id="vn" maxlength="12" value="${esc(v.name)}">${c.map((x,t)=>`<div class="c">${swatch(t,x)}<select data-t="${t}" aria-label="${LABEL[t]}">${NAMES[TYPES[t]].map((n,k)=>k===8&&!MINE.n[t]?'':`<option value="${k}" ${k===x?'selected':''}>${esc(full(t,k))}</option>`).join('')}</select></div>`).join('')}<button data-x="1">Done</button>`
+   :`<h3>${v.name}</h3>${c.map((x,t)=>`<div class="c">${swatch(t,x)}<span>${LABEL[t]}: ${nm(t,x)}</span></div>`).join('')}${near.length?`<p><b>Same customs as neighbors</b><br>${near.map(j=>`${V[j].name}: ${alike(c,S.d.c[j])} of 4`).join('<br>')}</p>`:''}<button data-x="1">Close</button>`;
+  T.dataset.v=i;T.hidden=false;const B=$('#map').getBoundingClientRect(),w=B.width,k=w/1000,tw=Math.min(250,w-8),oy=B.top-$('#board').getBoundingClientRect().top;T.style.width=tw+'px';T.style.left=(v.x*k>w/2?Math.max(4,v.x*k-tw-46*k):Math.min(w-tw-4,v.x*k+46*k))+'px';T.style.top=oy+Math.max(0,Math.min(v.y*k-60,B.height-T.offsetHeight))+'px'}
+$('#tip').onclick=e=>{if(e.target.closest('[data-x]')){hideTip();draw()}};
+$('#tip').onchange=e=>{const i=+$('#tip').dataset.v;if(e.target.id==='vn'){V[i].name=e.target.value.trim()||V[i].name;draw();save()}else if(e.target.dataset.t){const t=+e.target.dataset.t,n=+e.target.value;lens=t;edit(()=>{S.w.c[i][t]=n;if(S.birth&&S.birth.c[i])S.birth.c[i][t]=n});e.target.previousElementSibling.firstElementChild.setAttribute('fill',paint(t,n));if(t===0){stopSong();playSong(n)}}};
+$('#map').onclick=e=>tapMap(e.target,e);$('#map').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.mk,.vil')){e.preventDefault();tapMap(e.target,{})}};
+$('#lens').onclick=e=>{const b=e.target.closest('button');if(!b)return;lens=+b.dataset.t;hideTip();
+  if(running){document.querySelectorAll('#lens button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.t===lens));living().forEach(i=>touch(i,lens))}else{draw();$(`#lens [data-t="${lens}"]`).focus({preventScroll:true})}};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){running=false;open(+b.dataset.r);head()}};
+function setMute(m){muted=m;if(m){stopSong();bgStop()}else bgPlay();nowPlaying();try{localStorage.setItem('wst-muted',m?'1':'0')}catch{}const b=$('#mute');b.setAttribute('aria-pressed',!m);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V15H7L13 20V4L7 9Z" fill="currentColor"/>${m?'<path d="M16 9L22 15M22 9L16 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>':'<path d="M16 8.5Q18.5 12 16 15.5M18.8 6Q23 12 18.8 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>'}</svg>Sound ${m?'off':'on'}`}
+$('#mute').onclick=()=>setMute(!muted);
+// Background music: one looping song per island, or a playlist in free play.
+const mine8=()=>MINE.n[0]?[8]:[];
+function nowPlaying(){const f=free();$('#now').textContent=muted?'':(f&&bgPaused?'Paused: ':'Playing: ')+(cur&&cur.song!=null?cur.song===8?full(0,8):full(0,cur.song):full(0,bgSong));$('#mp').hidden=$('#mn').hidden=!f||muted;$('#mp').textContent=bgPaused?'Play music':'Pause music'}
+onMusic=nowPlaying;bgNext=()=>{const list=[0,3,2,5,1,6,4,7,...mine8()];return list[(list.indexOf(bgSong)+1)%list.length]};
+$('#mp').onclick=()=>{bgPaused=!bgPaused;stopSong();bgPaused?bgStop():bgPlay();nowPlaying()};
+$('#mn').onclick=()=>{stopSong();bgStop();bgSong=bgNext();bgPaused=false;bgPlay();nowPlaying()};
+for(const x of['click','keydown'])addEventListener(x,()=>{if(!touched){touched=true;bgPlay()}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSong();bgStop()}else bgPlay()});setMute(muted);
+// ---------- Notebook and teacher ----------
+$('#nb').onclick=()=>{$('#book').innerHTML=`<h2>Notebook</h2>${notes.length?'':'<p>Your builds and what happened will show up here.</p>'}${notes.map(n=>`<div class="entry"><h3>${LEVEL[n.l]}, turn ${n.t}</h3><div>Built: ${n.b}</div><div>Expected: ${n.e} (how sure: ${n.c} of 5)</div><div>What happened: ${n.x} (how close: ${n.m} of 5)</div>${n.s?`<div>“${n.s}”</div>`:''}</div>`).join('')}<div class="row"><button data-c="1">Close</button></div>`;$('#book').showModal()};
+$('#book').onclick=e=>{if(e.target.dataset.c)$('#book').close()};$('#tb').onclick=()=>$('#teach').showModal();$('#tcl').onclick=()=>$('#teach').close();
+$('#src').innerHTML=STORY.map(s=>`<li>${s.h}: <a href="${s.u}" target="_blank" rel="noopener">${s.s}</a></li>`).join('');
+$('#unl').onclick=()=>{unlocked=4;$('#teach').close();document.querySelectorAll('#nav button').forEach(b=>b.disabled=false)};
+$('#rst').onclick=()=>{notes=[];unlocked=1;running=false;setMine({n:['','','',''],g:[0,2,3,2,4,3,1,-1]});try{localStorage.removeItem('wst-free')}catch{}$('#teach').close();open(1)};
+const hot=window.claude?.hot;hot?.snapshot(()=>({notes,unlocked,level:S.level}));
+const boot=d=>{if(d?.level){notes=d.notes;unlocked=d.unlocked}open(d?.level||1)};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
