@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Honey Cake Bakery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{background:#fff1d2;color:#3a2412;border-radius:24px;overflow:hidden}
+.awn{height:34px;background:repeating-linear-gradient(90deg,#e2573b 0 48px,#fff 48px 96px);border-radius:0 0 14px 14px}
+#shop{padding:16px 18px 20px;display:grid;gap:18px}#shop h3{font-size:19px}
+.fr{display:inline-grid;justify-items:center;vertical-align:middle;font:600 .82em/1.05 Fredoka,Nunito,sans-serif}.fr b{font-weight:600;padding:0 .2em}.fr b+b{border-top:2px solid currentColor}
+.pan{position:relative;width:100%;height:84px;background:#8c6a4d;border:5px solid #6b4a30;border-radius:14px;display:flex;overflow:hidden;padding:0;color:#3a2412}
+.pan.on{outline:4px solid #12687a;outline-offset:3px}
+.pc{height:100%;border:0;border-radius:6px;padding:0;min-height:0;font-size:20px;flex:none;color:#3a2000;border-right:3px solid #fff6dc;box-shadow:inset 0 16px 0 #ffd257,inset 0 -8px 0 #0002;display:grid;place-items:center;padding-top:14px}
+.d2{background:#e79b3c}.d3{background:#e58a6a}.d4{background:#d9a441}.d6{background:#c9b04a}.d8{background:#dc9a86}
+.shelf{display:flex;flex-wrap:wrap;gap:10px}.shelf button{height:72px;box-shadow:inset 0 14px 0 #ffd257,inset 0 -7px 0 #0002;color:#3a2000;padding:14px 4px 4px;min-width:44px;font-size:19px;border-radius:8px}
+.cmp{display:grid;gap:4px}.cmp div{height:26px;border-radius:7px;background:#8c6a4d;overflow:hidden}.cmp i{display:block;height:100%;background:#e79b3c}.cmp .want i{background:#12687a}
+.cust{display:grid;gap:14px}.line{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.line .pan{height:66px}.line .pc{font-size:17px}.who{font:600 17px/1.2 Fredoka,Nunito,sans-serif}.who .fr{font-size:24px}
+.big .fr{font-size:46px}.big{display:flex;gap:16px;align-items:center;font-size:22px;line-height:1.2}
+.ok{color:#1c6b3e}@media(max-width:600px){#shop{padding:12px}.line{grid-template-columns:74px 1fr;gap:8px}.who{font-size:15px}.pc{font-size:16px}.line .pc{font-size:13px}}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="Bakery"><div class="awn"></div><div id="shop"></div></section><section id="panel" aria-label="What to do"></section></main>
+<script src="../../hub.js"></script>
+<script>
+{
+// A whole cake is 24 crumbs long, so every piece is a whole number of crumbs.
+const W=24,$=s=>document.querySelector(s);
+const fr=(n,d)=>`<span class="fr" role="img" aria-label="${n}/${d}"><b>${n}</b><b>${d}</b></span>`;
+const NAMES={2:'half',3:'third',4:'fourth',6:'sixth',8:'eighth'};
+const many=(n,d)=>`${n} ${n===1?NAMES[d]:d===2?'halves':NAMES[d]+'s'}`;
+const ORDERS={
+ 1:[[3,4,'Reed'],[2,3,'Willow'],[5,8,'Otter'],[5,6,'Flint']],
+ 2:[[1,2,'Hollow',[4]],[2,3,'Pebble',[6]],[3,4,'Marsh',[8]],[1,2,'Skylark',[6]],[4,8,'Cedar',[2,4]]]};
+const LAST={want:[[1,2,'Ember'],[2,3,'Juniper'],[3,4,'Mesa'],[3,8,'Fern']],shelf:[2,3,4,4,6,6,8,8,8,8,8]};
+let ui,lv,at,pan;
+const sum=a=>a.reduce((s,d)=>s+W/d,0);
+const piece=(d,i)=>`<button class="pc d${d}" data-i="${i}" style="width:${100/d}%" aria-label="Take back one ${NAMES[d]}">${fr(1,d)}</button>`;
+const panel=h=>{$('#panel').innerHTML=h};
+function start(n){lv=n;at=0;if(n===3)return last();order()}
+function order(){pan=[];const [n,d,who,only]=ORDERS[lv][at];
+  $('#shop').innerHTML=`<div class="big">${fr(n,d)}<span>${who} wants ${many(n,d)} of a honey cake.</span></div><div><h3>Box</h3><p id="hint">The box holds one whole cake.</p></div><div class="pan" id="pan"></div><div id="cmp"></div><div><h3>Shelf</h3></div><div class="shelf" id="shelf">${(only||[2,3,4,6,8]).map(x=>`<button class="d${x}" data-d="${x}" style="width:${100/x*.92}%" aria-label="Add one ${NAMES[x]}">${fr(1,x)}</button>`).join('')}</div>`;
+  $('#shelf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=+b.dataset.d;if(sum(pan)+W/x>W){$('#hint').textContent='That piece will not fit. Tap a piece in the box to take it back.';HUB.sound.no();return}pan.push(x);HUB.sound.tap();show()};
+  $('#pan').onclick=e=>{const b=e.target.closest('.pc');if(b){pan.splice(+b.dataset.i,1);HUB.sound.tap();show()}};
+  const out=only&&!only.includes(d);
+  panel(`<h2>Order ${at+1} of ${ORDERS[lv].length}</h2>${lv===1&&at===0?`<p>Tap pieces on the shelf to put them in the box. In a fraction, the bottom number tells how many equal pieces make a whole cake. The top number tells how many of those pieces you need.</p>`:out?`<p>Uh-oh. There are no ${NAMES[d]==='half'?'halves':NAMES[d]+'s'} on the shelf today! Can you make the <b>same amount</b> with other pieces?</p>`:lv===2?`<p>Only big pieces are left. Can you make the same amount?</p>`:`<p>Fill the box with just the right amount. You can use any pieces you like.</p>`}<button class="go" id="serve" disabled>Give it to ${who}</button><div id="say"></div>`);
+  $('#serve').onclick=serve;show()}
+function show(){$('#pan').innerHTML=pan.map(piece).join('');$('#hint').textContent=pan.length?'Tap a piece in the box to take it back.':'The box holds one whole cake.';$('#cmp').innerHTML='';$('#serve').disabled=!pan.length;$('#say').innerHTML=''}
+function serve(){
+  const [n,d,who]=ORDERS[lv][at],want=W*n/d,got=sum(pan);
+  $('#cmp').innerHTML=`<div class="cmp"><span>${who}’s order</span><div class="want"><i style="width:${want/W*100}%"></i></div><span>Your box</span><div><i style="width:${got/W*100}%"></i></div></div>`;
+  if(got!==want){HUB.sound.no();$('#say').innerHTML=`<div class="ask"><h3>${got<want?'A little more, please':'That’s too much'}</h3><p>Look at the two bars under the box. Your cake is ${got<want?'shorter':'longer'} than the order. Change your pieces and try again.</p></div>`;return}
+  HUB.sound.yes();const same=pan.every(x=>x===pan[0]),g=pan[0],plain=same&&g===d;
+  const why=plain?`${many(n,d)} is ${n} piece${n>1?'s':''} when the whole cake is cut into ${d}.`:same?`${fr(pan.length,g)} is the same amount as ${fr(n,d)}. The pieces are a different size, but the cake is just as long.`:`You mixed sizes, and it still adds up to ${fr(n,d)}. The cake is just as long.`;
+  const done=at===ORDERS[lv].length-1;
+  $('#shelf').querySelectorAll('button').forEach(b=>b.disabled=true);$('#pan').onclick=null;
+  panel(`${done?ui.win(lv):''}<h2>Just right!</h2><div class="ask"><h3>Why it works</h3><p>${why}</p></div>${done?`<p>Every customer is happy.</p>`:''}<button class="go" id="next">${done?(lv===1?'Next: out of stock':'Next: the last shelf'):'Next customer'}</button>`);
+  $('#next').onclick=()=>{if(done)ui.go(lv+1);else{at++;order()}};
+}
+// ---------- Level 3: one shelf, four customers, nothing left over ----------
+function last(){
+  let shelf,box,on=0;const clear=()=>{shelf=[...LAST.shelf];box=LAST.want.map(()=>[])};clear();
+  panel(`<h2>The last shelf</h2><p>It’s closing time. Four customers are waiting, and this is <b>all the cake you have</b>.</p><p>Tap a box to choose it. Then tap pieces to put in it. Tap a piece in the box to take it back.</p><p>There is just enough for everyone, so you will need every piece.</p><button class="go" id="serve">Check the boxes</button><button id="clear">Put everything back</button><div id="say"></div>`);
+  const draw=()=>{
+    $('#shop').innerHTML=`<div class="cust">${LAST.want.map(([n,d,who],i)=>`<div class="line"><button class="who" data-b="${i}" aria-pressed="${on===i}" style="background:${on===i?'#12687a;color:#fff':'#ffe2a6'}">${who}<br>${fr(n,d)}</button><div class="pan ${on===i?'on':''}" data-b="${i}">${box[i].map(piece).join('')}</div></div>`).join('')}</div><h3>Shelf${shelf.length?'':': empty'}</h3><div class="shelf">${shelf.map((x,i)=>`<button class="d${x}" data-s="${i}" style="width:${100/x*.75}%" aria-label="Add one ${NAMES[x]}">${fr(1,x)}</button>`).join('')}</div>`};
+  $('#shop').onclick=e=>{if(lv!==3)return;const s=e.target.closest('[data-s]'),p=e.target.closest('.pc'),b=e.target.closest('[data-b]');
+    if(s){const x=shelf[+s.dataset.s];if(sum(box[on])+W/x>W){HUB.sound.no();$('#say').innerHTML='<p>That piece will not fit in this box.</p>';return}shelf.splice(+s.dataset.s,1);box[on].push(x)}
+    else if(p){on=+b.dataset.b;shelf.push(...box[on].splice(+p.dataset.i,1));shelf.sort((a,c)=>a-c)}
+    else if(b)on=+b.dataset.b;else return;
+    HUB.sound.tap();$('#say').innerHTML='';draw()};
+  $('#clear').onclick=()=>{clear();on=0;$('#say').innerHTML='';draw()};
+  $('#serve').onclick=()=>{
+    const r=LAST.want.map(([n,d,who],i)=>({who,x:sum(box[i])-W*n/d}));
+    if(r.every(q=>q.x===0)){$('#shop').onclick=null;panel(`${ui.win(3)}<h2>Every last crumb!</h2><p>Four happy customers and an empty shelf.</p><div class="ask"><h3>Talk about it</h3><p>Which box was hardest to fill? Is there another way to share these pieces so everyone still gets the right amount?</p></div><button class="go" id="next">Try it another way</button>`);$('#next').onclick=()=>ui.go(3);return}
+    HUB.sound.no();$('#say').innerHTML=`<div class="ask"><h3>Not yet</h3><p>${r.map(q=>`${q.who}: ${q.x===0?'<b>just right</b>':q.x<0?'needs more':'has too much'}`).join('<br>')}</p></div>`};
+  draw();
+}
+ui=HUB.page({id:'honey-cake-bakery',levels:['First orders','Out of stock','The last shelf'],start:n=>{$('#shop').onclick=null;start(n)},teacher:`<p>Children fill orders with fraction pieces. Every cake is a long bar, so lengths can be compared like marks on a number line. Plan about 20 minutes.</p>
+<h3>What each level practices</h3><ul><li><b>First orders.</b> Building a fraction from equal pieces, such as 3/4 as three fourths.</li><li><b>Out of stock.</b> Making the same amount with different pieces (equivalent fractions).</li><li><b>The last shelf.</b> Planning with a limited set. This is a challenge level that mixes piece sizes, and it can be solved by looking and comparing, without adding fractions on paper.</li></ul>
+<p>It uses halves, thirds, fourths, sixths and eighths, the usual 3rd grade set.</p>
+<h3>Questions worth asking</h3><ul><li>Why is an eighth smaller than a fourth, when 8 is bigger than 4?</li><li>How do you know two boxes hold the same amount?</li><li>Can you find a second way to fill this order?</li></ul><p>Wrong boxes cost nothing. Children can change them and try again.</p>`});
+}
+</script></body></html>

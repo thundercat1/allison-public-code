@@ -10,6 +10,7 @@ Live site: [thundercat1.github.io/allison-public-code](https://thundercat1.githu
 
 | Project | Type | Published |
 |---|---|---|
+| [HainesHub](public/haineshub/) | Learning games for 3rd graders (static HTML + JS) | Yes |
 | [Where Songs Travel](public/where-songs-travel/) | Classroom game (static HTML + JS) | Yes |
 | [Supply Chain Marketplace](supply_chain_marketplace/) | Static demo (HTML + JS) | Yes |
 | [Recipes](recipes/) | Static (Jekyll) | Yes |

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Meadow Watch</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{border-radius:24px;overflow:hidden;background:linear-gradient(#a9dcec,#d5efe4 30%,#a8db7c 31%,#6fb84b)}
+#meadow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px}
+.kind{grid-column:span 2;background:#ffffff59;color:#15333b;border:4px solid transparent;border-radius:18px;padding:4px 6px 8px;display:grid;gap:4px;font-size:18px;line-height:1.1}
+.kind.plant{grid-column:span 3}.kind svg{width:100%;height:auto;display:block}
+.kind.food{border-color:#ffd257;background:#fff6d6}.kind.eater{border-color:#ff6b4a;background:#ffe5dd}.kind.me{border-color:#15333b;background:#fff}
+.kind small{font:800 14px/1.2 Nunito,sans-serif;min-height:17px}
+.bar{height:10px;border-radius:9px;background:#15333b2e;overflow:hidden}.bar i{display:block;height:100%;background:#237247;transition:width .5s}.bar i.low,.bar i.high{background:#c93b1e}
+.sp{transition:opacity .5s}
+#clock{padding:12px 18px 0;color:#15333b;font:600 20px/1.2 Fredoka,Nunito,sans-serif;min-height:38px}
+#hares{display:block;width:100%;height:auto}
+.why{margin:0;padding-left:22px;display:grid;gap:6px}
+@media(max-width:600px){.kind{font-size:15px;padding:4px}.kind small{font-size:13px}#meadow{gap:5px;padding:8px}}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="The meadow"><div id="clock" role="status"></div><div id="view"></div></section><section id="panel" aria-label="What to do"></section></main>
+<script src="../../hub.js"></script><script src="model.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- Pictures: each one stands on y=0, about 44 wide ----------
+const legs=(xs,h,c)=>xs.map(x=>`<path d="M${x} ${-h}V0" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+const PIC={
+grass:`<path d="M0 0Q-3-16-13-22M0 0Q0-18-3-30M0 0Q2-16 9-26M0 0Q5-10 15-15" stroke="#2c7d2f" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
+berries:`<path d="M-17-3q-7-12 3-18 5-13 17-8 14 0 13 14 5 10-5 14-14 5-28-2z" fill="#2f7a4c"/><path d="M3-29q14 0 13 14 5 10-5 14-7 3-15 2Q12-14 3-29z" fill="#225f3a"/><g fill="#c2264f"><circle cx="-9" cy="-10" r="3.4"/><circle cx="0" cy="-18" r="3.4"/><circle cx="9" cy="-9" r="3.4"/></g>`,
+hopper:`<path d="M-16-6q12-10 30-4 5 4 0 7-16 4-30-3z" fill="#7aa52c"/><path d="M-10-7L-2-19 4-2M8-4l3 4M0-4l-3 4" stroke="#4f7416" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13-10q3-7 8-9" stroke="#4f7416" stroke-width="1.8" fill="none"/><circle cx="12" cy="-8" r="1.6" fill="#1d2b06"/>`,
+mouse:`<path d="M-14-3q-12 0-11-10" stroke="#b98d7f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-15 0q-3-15 12-16 12 0 21 11-4 5-12 5z" fill="#94735f"/><circle cx="4" cy="-14" r="5.5" fill="#7a5c4a"/><circle cx="4" cy="-14" r="3" fill="#e2aea0"/><circle cx="11" cy="-7" r="1.7" fill="#1d1109"/><circle cx="18" cy="-5" r="1.8" fill="#d97b78"/>`,
+deer:`${legs([-13,-8,7,11],14,'#7d4b26')}<path d="M-18-22q14-7 26-1l5-14 9-1 7 6-8 5-5 16q-8 5-17 3-10 2-16-1-3-6-1-13z" fill="#a5683a"/><path d="M15-38l-4-9m4 9l5-9M11-47l-4-3m13 3l4-4" stroke="#6b4028" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="-34" r="1.6" fill="#1d1109"/><path d="M-19-20l-4 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+snake:`<path d="M-20-3q7-9 13-3t13-2 9-13" stroke="#5d7043" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-18-3q6-7 11-2t13-2" stroke="#e8d98c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10-22q0-8 7-8 9 1 9 6-3 5-10 5z" fill="#5d7043"/><circle cx="19" cy="-26" r="1.6" fill="#10180a"/><path d="M25-23l6 1m-2 0l3-3" stroke="#c93b1e" stroke-width="1.6"/>`,
+hawk:`<path d="M0-14Q-10-34-27-30q4 4 4 8 5 1 8 7 6 2 12 8z" fill="#7d4b26"/><path d="M0-14q10-20 27-16-4 4-4 8-5 1-8 7-6 2-12 8z" fill="#653a1b"/><path d="M-6-14q6-13 12 0l-2 9 5 8q-9 4-18 0l5-8z" fill="#c98b56"/><path d="M-5-2l-4 5q9 4 18 0l-4-5z" fill="#c2512c"/><circle cy="-20" r="5.5" fill="#7d4b26"/><path d="M-2-18h4l-2 5z" fill="#ffc53d"/>`,
+coyote:`${legs([-13,-8,7,11],12,'#6d604f')}<path d="M-15-18q-13 0-15 12 8 2 15-4z" fill="#7a6b58"/><path d="M-17-19q14-6 25-1l5-10 2-7 5 5 9 6-1 4-8 2-4 11q-8 6-17 3-10 3-15-1-3-6-1-12z" fill="#9c8a70"/><path d="M-14-9q12 5 25 0l-1 2q-10 5-23 1z" fill="#e9dfca"/><circle cx="20" cy="-27" r="1.6" fill="#1d1109"/><circle cx="29" cy="-25" r="1.9" fill="#1d1109"/>`};
+const SPOT=[[32,40],[92,38],[152,42],[62,70],[122,72],[182,68],[30,98],[92,100],[152,98],[204,96]],WIDE=[[30,42],[96,40],[162,44],[228,40],[294,44],[62,74],[128,72],[194,76],[260,72],[320,74]];
+const ORDER=['hawk','coyote','snake','deer','mouse','hopper','grass','berries'];
+
+const G={}; // everything about the level being played
+let token=0;
+const levelOk=t=>t===token;
+
+function drawMeadow(){
+  $('#view').innerHTML=`<div id="meadow">${ORDER.map(k=>{const p=k==='grass'||k==='berries',at=p?WIDE:SPOT;return `<button class="kind ${p?'plant':''}" data-k="${k}"><svg viewBox="0 -8 ${p?350:230} ${p?88:114}" aria-hidden="true">${at.map(([x,y],i)=>`<g class="sp" data-i="${i}" transform="translate(${x} ${y}) scale(${p?1.15:1.05})">${PIC[k]}</g>`).join('')}</svg><span>${KINDS[k].name}</span><span class="bar"><i></i></span><small></small></button>`}).join('')}</div>`;
+  $('#meadow').onclick=e=>{const b=e.target.closest('.kind');if(b){G.look=G.look===b.dataset.k?null:b.dataset.k;HUB.sound.tap();paint()}};
+  paint();
+}
+const word=n=>n===0?'All gone':n<HEALTHY[0]?'Too few':n>HEALTHY[1]?'Too many':'Doing well';
+function paint(){
+  for(const b of document.querySelectorAll('.kind')){
+    const k=b.dataset.k,n=G.w[k],me=G.look;
+    b.querySelectorAll('.sp').forEach((s,i)=>s.style.opacity=i<Math.ceil(n-.25)?1:0);
+    const bar=b.querySelector('i');bar.style.width=n*10+'%';bar.className=n<HEALTHY[0]?'low':n>HEALTHY[1]?'high':'';
+    const food=me&&KINDS[me].eats[k],eater=me&&KINDS[k].eats[me];
+    b.classList.toggle('me',me===k);b.classList.toggle('food',!!food);b.classList.toggle('eater',!!eater);
+    b.setAttribute('aria-pressed',me===k);
+    b.querySelector('small').textContent=food?`${KINDS[me].name} eat this`:eater?`${n===0?'Would eat':'Eat'} ${KINDS[me].name.toLowerCase()}`:word(n);
+  }
+}
+const SEASON=['Spring','Summer','Fall','Winter'];
+async function run(n,rain){
+  const t=token;
+  for(let i=0;i<n;i++){
+    await wait(1250);if(!levelOk(t))return false;
+    G.w=season(G.w,rain);G.s++;tick();paint();
+  }
+  await wait(700);return levelOk(t);
+}
+const tick=()=>$('#clock').textContent=`Year ${Math.floor(G.s/4)+1}, ${SEASON[G.s%4].toLowerCase()}${G.dry?'. Very little rain':''}`;
+const panel=html=>{const p=$('#panel');p.innerHTML=html;p.querySelector('h2')?.setAttribute('tabindex','-1');p.querySelector('h2')?.focus({preventScroll:true});
+  if(matchMedia('(max-width:900px)').matches&&G.moved)p.scrollIntoView({behavior:'smooth',block:'start'});G.moved=true};
+const toBoard=()=>{if(matchMedia('(max-width:900px)').matches)$('#board').scrollIntoView({behavior:'smooth',block:'start'})};
+// Ask for a guess, then call go(guess)
+function guess(q,opts,label,go){
+  const box=$('#ask');let pick;
+  box.innerHTML=`<h3>${q}</h3><div class="pick">${opts.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+  const b=$('#go');b.textContent=label;b.disabled=true;
+  box.onclick=e=>{const x=e.target.closest('button');if(!x)return;pick=+x.dataset.i;box.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));b.disabled=false;HUB.sound.tap()};
+  b.onclick=()=>{toBoard();go(pick)};
+}
+const watching=t=>panel(`<h2>Watch the meadow</h2><p>${t}</p>`);
+const next=(n,text)=>`<button class="go" id="next">${text}</button>`;
+const goNext=n=>$('#next').onclick=()=>ui.go(n);
+
+// ---------- Level 1: hares that hide ----------
+const HSPOT=Array.from({length:20},(_,i)=>[90+(i%5)*195+(Math.floor(i/5)%2)*60,245+Math.floor(i/5)*92]);
+const hare=c=>{const a=c?'#fdfdfb':'#8a5f3c',b=c?'#cddbe2':'#6a4427';return `<path d="M-30 0q-10-38 22-40 24 0 30 22l-2 18z" fill="${a}"/><path d="M-30 0q-4-14 6-24 0 18 26 18l20 6z" fill="${b}"/><path d="M12-34q-12-34-4-42 10 6 10 38M20-34q-2-34 8-38 6 8-2 40" fill="${a}" stroke="${b}" stroke-width="2.5"/><circle cx="22" cy="-26" r="15" fill="${a}"/><circle cx="27" cy="-29" r="2.8" fill="#1d1109"/><circle cx="37" cy="-24" r="2.6" fill="#d97b78"/><circle cx="-31" cy="-10" r="7" fill="${c?'#fff':'#b58b66'}"/>`};
+function drawHares(){
+  const s=G.snow;
+  $('#view').innerHTML=`<svg id="hares" viewBox="0 0 1000 560" role="img" aria-label="${G.h.filter(x=>x===1).length} white hares and ${G.h.filter(x=>x===0).length} brown hares on ${s?'white snow':'brown ground'}"><rect width="1000" height="560" fill="${s?'#cfe3ee':'#a9dcec'}"/><path d="M0 170q120-90 250-40t260-30 260 20 230-20v460H0z" fill="${s?'#dfeaf0':'#b99a6a'}"/><path d="M0 200q250-60 500-20t500-10v390H0z" fill="${s?'#f4f8fa':'#a37a4d'}"/>${s?'':'<g stroke="#7f5a34" stroke-width="5" stroke-linecap="round">'+HSPOT.map(([x,y])=>`<path d="M${x+70} ${y+18}l-8-20m8 20l0-24m0 24l8-20"/>`).join('')+'</g>'}
+  ${[120,800,900].map((x,i)=>`<g transform="translate(${x} ${[165,150,180][i]})"><path d="M-6 0h12v18h-12z" fill="#6b4028"/><path d="M0-90l34 50h-14l24 42h-88l24-42h-14z" fill="#2c6a4a"/>${s?'<path d="M0-90l20 30-10 6-10-6-10 8-10-8z" fill="#fff"/>':''}</g>`).join('')}
+  <g transform="translate(${G.fly?560:500} 78) scale(2)">${PIC.hawk}</g>
+  ${G.h.map((c,i)=>c===null?'':`<g transform="translate(${HSPOT[i][0]} ${HSPOT[i][1]})">${hare(c)}</g>`).join('')}</svg>`;
+}
+const count=()=>`${G.h.filter(x=>x===1).length} white, ${G.h.filter(x=>x===0).length} brown`;
+async function winters(){
+  const t=token,bad=G.snow?0:1;
+  for(let y=1;y<=4;y++){
+    // Hawks catch most of the hares that stand out, and a few that blend in.
+    G.fly=true;const out=[],ins=[];G.h.forEach((c,i)=>(c===bad?out:ins).push(i));
+    const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+    const caught=[...mix(out).slice(0,Math.ceil(out.length*.6)-(out.length<4?1:0)),...mix(ins).slice(0,Math.round(ins.length*.15))];
+    caught.forEach(i=>G.h[i]=null);$('#clock').textContent=`Winter ${y}: hawks hunt. ${count()} left`;drawHares();HUB.sound.tap();
+    await wait(1900);if(!levelOk(t))return false;
+    // Hares left have babies of their own color until the hill is full again.
+    G.fly=false;const live=G.h.filter(c=>c!==null),w=live.filter(c=>c===1).length/live.length,empty=mix(caught);
+    let white=Math.round(20*w);white=Math.max(1,Math.min(19,white));let add=Math.max(0,white-live.filter(c=>c===1).length);
+    empty.forEach(i=>{G.h[i]=add-->0?1:0});
+    $('#clock').textContent=`Spring ${y}: babies are born. ${count()}`;drawHares();
+    await wait(1900);if(!levelOk(t))return false;
+  }
+  return true;
+}
+function level1(){
+  G.h=Array.from({length:20},(_,i)=>(i*7)%2);G.snow=true;G.fly=false;drawHares();$('#clock').textContent=`Hare hill: ${count()}`;
+  panel(`<h2>Who hides best?</h2><p>Hares live on this hill. Some grow white fur in winter. Some stay brown. Babies get the same color as their parents.</p><p>A hawk is hunting. This winter there is lots of <b>snow</b>.</p><div class="ask" id="ask"></div><button class="go" id="go"></button>`);
+  guess('After 4 snowy winters, what will you see?',['More white hares','More brown hares','About the same'],'Watch 4 winters',async g=>{
+    watching('Look at which hares the hawk catches. Then look at the babies.');if(!await winters())return;
+    panel(`<h2>${g===0?'You called it!':'The white hares did well'}</h2><p>There are ${count()} now.</p><div class="ask"><h3>Why did that happen?</h3><ol class="why"><li>White fur is hard to see on snow.</li><li>The hawk caught more brown hares.</li><li>White hares lived and had white babies.</li></ol></div><button class="go" id="next">What if the snow melts?</button>`);
+    $('#next').onclick=()=>{G.snow=false;drawHares();$('#clock').textContent=`Same hill, no snow: ${count()}`;
+      panel(`<h2>The weather changes</h2><p>These are the same hares on the same hill. But now winters are warm, and the ground is <b>brown</b>.</p><div class="ask" id="ask"></div><button class="go" id="go"></button>`);
+      guess('What will happen to the white hares now?',['There will be more','There will be fewer','About the same'],'Watch 4 more winters',async g=>{
+        watching('The ground changed. The hares did not choose their fur. Who is easy to see now?');if(!await winters())return;
+        panel(`${ui.win(1)}<h2>${g===1?'You called it!':'Now brown is the lucky color'}</h2><p>There are ${count()} now.</p><div class="ask"><h3>Why did that happen?</h3><ol class="why"><li>White fur stands out on brown ground.</li><li>The same fur that helped before now causes trouble.</li><li>A trait can help in one place and hurt in another.</li></ol></div><div class="story"><h3>True story</h3><p>Most snowshoe hares turn white in winter. In some places with less snow, many stay brown all year.</p></div>${next(2,'Next: the hawks leave')}`);goNext(2)})}});
+}
+// ---------- Levels 2 and 3: one big change ----------
+function change(n,o){
+  G.w=balanced();G.s=0;G.look=null;G.dry=false;drawMeadow();$('#clock').textContent='A balanced meadow';
+  panel(`<h2>${o.title}</h2><p>${o.intro}</p><p class="note">Tap any plant or animal to see what it eats and what eats it.</p><div class="ask" id="ask"></div><button class="go" id="go"></button>`);
+  guess(o.q,o.opts,'Watch 2 years',async g=>{
+    G.look=null;o.start();tick();paint();watching(o.look);
+    if(!await run(8,o.rain))return;
+    panel(`${ui.win(n)}<h2>${g===o.right?'You called it!':o.surprise}</h2><div class="ask"><h3>Why did that happen?</h3><ol class="why">${o.why.map(w=>`<li>${w}</li>`).join('')}</ol></div><div class="ask"><h3>Say it out loud</h3><p>${o.say}</p></div>${next(n+1,o.next)}`);goNext(n+1)});
+}
+const level2=()=>change(2,{title:'The hawks leave',intro:'One day, all the hawks fly away and do not come back.',q:'What will happen to the grasshoppers?',opts:['More grasshoppers','Fewer grasshoppers','No change'],right:1,surprise:'The grasshoppers dropped!',
+  start(){G.w={...G.w,hawk:0}},look:'Keep an eye on the snakes first. Then look at the grasshoppers.',rain:1,
+  why:['Hawks eat snakes. With no hawks, there were more snakes.','Snakes eat grasshoppers. More snakes ate more grasshoppers.','Hawks never touch grasshoppers, but losing hawks changed them anyway.'],
+  say:'“When the hawks left, the ___ changed because ___.”',next:'Next: a dry year'});
+const level3=()=>change(3,{title:'The rain stops',intro:'It hardly rains for two whole years. Grass and berry bushes need rain to grow.',q:'Hawks do not eat plants. What will happen to them?',opts:['They will be fine','There will be more','There will be fewer'],right:2,surprise:'Even the hawks ran short',
+  start(){G.dry=true},look:'The plants change first. Who changes next? Who changes last?',rain:.4,
+  why:['With little rain, grass and berries stopped growing.','Mice, deer and grasshoppers had less to eat, so there were fewer.','Then hawks, snakes and coyotes had less to eat too.'],
+  say:'“Hawks need plants, even though they don’t eat them, because ___.”',next:'Next: save the meadow'});
+// ---------- Level 4: save the meadow ----------
+function level4(){
+  G.w=troubled();G.s=0;G.look=null;G.dry=false;G.turn=0;drawMeadow();$('#clock').textContent='A meadow in trouble';
+  const ask=msg=>{
+    panel(`<h2>${G.turn?'What next?':'Save the meadow'}</h2>${msg}<p><b>Turn ${G.turn+1} of 3.</b> Pick one way to help. Then a year goes by.</p><div class="pick" id="help">${Object.entries(HELP).map(([k,h])=>`<button data-h="${k}">${h.label}</button>`).join('')}</div><p class="note">Goal: after 3 years, everything is “Doing well.”</p>`);
+    $('#help').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const before={...G.w};HUB.sound.tap();G.look=null;G.w=help(G.w,b.dataset.h);G.used=[...(G.used||[]),b.dataset.h];paint();toBoard();watching(`${HELP[b.dataset.h].label}. One year goes by.`);
+      if(!await run(4,1))return;G.turn++;
+      const bad=ORDER.filter(k=>!healthy(G.w,k)),list=bad.map(k=>`${KINDS[k].name}: ${word(G.w[k]).toLowerCase()}`).join('. ');
+      if(G.turn<3)return ask(`<p>${bad.length?`Still need help: ${list}.`:'Everything is doing well! Can it stay that way?'}</p>${tell(before)}`);
+      if(!bad.length)panel(`${ui.win(4)}<h2>The meadow is healthy again</h2><div class="ask"><h3>What made the difference?</h3><p>Without coyotes, there were too many deer. They ate the plants that everyone needs. When coyotes came back, the plants could grow again.</p></div><div class="ask"><h3>Say it out loud</h3><p>“A meadow needs hunters because ___.”</p></div><div class="row"><button id="again">Try another way</button><button id="free">Keep changing this meadow</button></div>`);
+      else panel(`<h2>Not healthy yet</h2><p>${list}.</p><div class="ask"><h3>A clue</h3><p>${G.w.coyote<HEALTHY[0]?'Tap the deer. Who eats them? How many of those are here?':'You found the missing hunter! Too many or too few of something else is left. Did it need more time?'}</p></div><button class="go" id="again">Start over with the troubled meadow</button><button id="free">Keep changing this meadow</button>`);
+      $('#again').onclick=()=>ui.go(4);$('#free').onclick=free;
+    }};
+  G.used=[];ask('<p>Something is wrong here. Tap the animals and look for clues. What is missing? What is there too much of?</p>');
+}
+const tell=b=>{const up=ORDER.filter(k=>G.w[k]-b[k]>.8),dn=ORDER.filter(k=>b[k]-G.w[k]>.8),l=a=>a.map(k=>KINDS[k].name.toLowerCase()).join(', ');return up.length+dn.length?`<div class="ask"><h3>This year</h3><p>${up.length?'More '+l(up)+'. ':''}${dn.length?'Fewer '+l(dn)+'.':''}</p></div>`:''};
+// ---------- Your meadow: no questions, no goal ----------
+function free(){
+  if(!G.w){G.w=balanced();G.s=0}
+  G.look=G.look||'grass';let rain=1;
+  const draw=()=>{
+    panel(`<h2>Your meadow</h2><p>Tap a plant or animal. Add some, take some away, and see what happens.</p><h3>${KINDS[G.look].name}</h3><div class="row"><button data-a="2">Add some</button><button data-a="-2">Take some away</button><button data-a="-10">Take all away</button></div><h3>Rain</h3><div class="row" id="rain">${[['Dry',.4],['Normal',1],['Rainy',1.3]].map(([n,v])=>`<button data-r="${v}" ${rain===v?'style="outline:3px solid var(--leaf)"':''} aria-pressed="${rain===v}">${n}</button>`).join('')}</div><button class="go" id="year">Watch one year</button><button id="fresh">Start with a balanced meadow</button>`);
+    $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.a){G.w={...G.w,[G.look]:clamp(G.w[G.look]+ +b.dataset.a)};HUB.sound.tap();paint()}
+      if(b.dataset.r){rain=+b.dataset.r;G.dry=rain<1;$('#rain').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-pressed',on);x.style.outline=on?'3px solid var(--leaf)':''})}
+      if(b.id==='fresh'){G.w=balanced();G.s=0;tick();paint()}
+      if(b.id==='year'){b.disabled=true;toBoard();run(4,rain).then(ok=>{if(ok)b.disabled=false})}};
+  };
+  drawMeadow();G.moved=false;draw();tick();
+  const m=$('#meadow');m.onclick=e=>{const b=e.target.closest('.kind');if(!b)return;G.look=b.dataset.k;HUB.sound.tap();paint();$('#panel h3').textContent=KINDS[G.look].name};
+}
+let ui;
+const start=n=>{token++;$('#panel').onclick=null;if(n===5){G.w=null}[level1,level2,level3,level4,free][n-1]()};
+ui=HUB.page({id:'meadow-watch',levels:['Hiding hares','Hawks leave','No rain','Save it','Your meadow'],start,teacher:`<p>Children change one thing in a habitat, say what they expect, then watch what happens to everything else. Plan about 25 minutes.</p>
+<h3>Fits Utah 3rd grade science, strand 3.2</h3><p>Traits and survival, habitat needs, and what happens when an environment changes. Full food webs are taught in later grades, so levels 2 to 4 are a stretch for some classes.</p>
+<h3>Questions worth asking</h3><ul><li>Did the hares decide to change color? What really changed?</li><li>Which animal changed the most, even though nothing touched it directly?</li><li>Is a meadow with no hunters a safer place for deer? For how long?</li></ul>
+<h3>How the model works</h3><p>Each living thing has an amount from 0 to 10. Every season it grows or shrinks depending on its food, on what eats it, and on crowding. It is much simpler than a real meadow. Real animals eat more kinds of food and move from place to place.</p><p>In the hare level, hawks catch most of the hares that stand out and a few that blend in. Real hares inherit whether they turn white. They do not choose, and one hare does not change its type.</p>
+<h3>Where the hare story comes from</h3><p><a href="https://doi.org/10.1126/science.aar5273">Jones and others, Science, 2018</a>, on snowshoe hares that stay brown in places with less snow.</p>`});
+}
+</script></body></html>

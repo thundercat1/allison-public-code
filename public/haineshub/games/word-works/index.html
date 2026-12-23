@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Word Works</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{background:#6d4a8c;color:#fff;border-radius:24px;padding:18px;display:grid;gap:18px}
+#bench{display:grid;gap:12px;background:#533570;border-radius:18px;padding:16px}
+#slots{display:flex;gap:4px;justify-content:center;min-height:76px;align-items:stretch}
+.slot{border:3px dashed #ffffff70;border-radius:14px;min-width:92px;display:grid;place-items:center;color:#fff;font-size:15px;padding:6px 10px;background:none}
+.tile{color:#2b1c05;font-size:25px;border-radius:12px;padding:8px 16px;box-shadow:inset 0 -6px 0 #0002;min-height:52px}
+.slot.tile{border:0;font-size:clamp(22px,5vw,34px)}.pre{background:#ff9a7d}.root{background:#ffd257}.suf{background:#7fd1c0}
+#word{text-align:center;font:600 clamp(28px,6vw,42px)/1.1 Fredoka,Nunito,sans-serif;min-height:46px}
+.rack h3{font-size:18px;margin-bottom:8px}.rack div{display:flex;flex-wrap:wrap;gap:8px}.tile[aria-pressed=true]{outline:4px solid #fff}
+.found{display:flex;flex-wrap:wrap;gap:6px}.found span{background:var(--tint);border-radius:10px;padding:4px 10px;font-weight:700}
+@media(max-width:600px){.slot{min-width:72px}.tile{font-size:20px;padding:6px 12px}#board{padding:12px}#slots{gap:2px}}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="Word bench"><div id="bench"><div id="slots"></div><div id="word" role="status"></div></div><div id="racks" style="display:grid;gap:16px"></div></section><section id="panel" aria-label="What to do"></section></main>
+<script src="../../hub.js"></script><script src="words.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const CLUES={
+ 1:[['to pack again',['re','pack','']],['not fair',['un','fair','']],['full of color',['','color','ful']],['to spell the wrong way',['mis','spell','']],['without fear',['','fear','less']],['someone who builds',['','build','er']]],
+ 2:[['not able to be read',['un','read','able']],['not full of help',['un','help','ful']],['able to be used again',['re','use','able']],['being not happy',['un','happy','ness']]]};
+// Smaller racks on the clue levels, so there is less to hunt through.
+const RACK={1:{p:['un','re','mis'],r:['pack','fair','color','spell','fear','build'],s:['ful','less','er']},2:{p:['un','re','mis'],r:['read','help','use','happy','play'],s:['ful','able','ness','less']},3:{p:Object.keys(PRE),r:Object.keys(ROOT),s:Object.keys(SUF)}};
+const GOAL=8;
+let ui,lv,at,pick,found=new Set,odd=new Set;
+const panel=h=>{$('#panel').innerHTML=h};
+function start(n){lv=n;at=0;pick=['','',''];racks();n===3?shop():clue()}
+function racks(){const R=RACK[lv];
+  $('#racks').innerHTML=[['Beginnings','pre',R.p,0],['Main words','root',R.r,1],['Endings','suf',R.s,2]].map(([t,c,a,i])=>`<div class="rack"><h3>${t}</h3><div>${a.map(x=>`<button class="tile ${c}" data-i="${i}" data-x="${x}" aria-pressed="false">${i===0?x+'-':i===2?'-'+x:x}</button>`).join('')}</div></div>`).join('');
+  $('#racks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;pick[i]=pick[i]===b.dataset.x?'':b.dataset.x;HUB.sound.tap();bench()};
+  $('#slots').onclick=e=>{const b=e.target.closest('button');if(b){pick[+b.dataset.i]='';HUB.sound.tap();bench()}};bench()}
+function bench(){
+  $('#slots').innerHTML=['beginning','main word','ending'].map((t,i)=>pick[i]?`<button class="slot tile ${['pre','root','suf'][i]}" data-i="${i}" aria-label="Take off ${pick[i]}">${pick[i]}</button>`:`<span class="slot">${t}</span>`).join('');
+  $('#word').textContent=pick[1]?join(...pick):'';
+  document.querySelectorAll('#racks button').forEach(b=>b.setAttribute('aria-pressed',pick[+b.dataset.i]===b.dataset.x));
+  const g=$('#go');if(g)g.disabled=!(pick[1]&&(pick[0]||pick[2]));if($('#say'))$('#say').innerHTML=''}
+const spell=(p,r,s)=>{const w=join(p,r,s);return w!==p+r+s?`<p class="note">Spelling watch: ${r[r.length-1]==='y'?'the y changes to i':'the e drops off'} before -${s}.</p>`:''};
+function clue(){pick=['','',''];bench();const c=CLUES[lv][at];
+  panel(`<h2>Word ${at+1} of ${CLUES[lv].length}</h2><p>${lv===1?'Snap <b>two</b> parts together to make a word that means:':'This one needs <b>three</b> parts. Make a word that means:'}</p><div class="ask"><p class="big" style="font-size:26px;line-height:1.2">“${c[0]}”</p></div><button class="go" id="go" disabled>Check my word</button><div id="say"></div>`);
+  $('#go').onclick=()=>{const [p,r,s]=pick,m=meaning(p,r,s),want=c[1];
+    if(join(p,r,s)===join(...want)){HUB.sound.yes();const done=at===CLUES[lv].length-1;$('#racks').onclick=$('#slots').onclick=null;
+      panel(`${done?ui.win(lv):''}<h2>${join(p,r,s)}</h2><p>Yes! It means “${c[0]}.”</p><div class="ask"><h3>What each part does</h3><p>${[p&&`<b>${p}-</b> ${PRE[p]}`,`<b>${r}</b> is the main word`,s&&`<b>-${s}</b> ${SUF[s]}`].filter(Boolean).join('<br>')}</p>${spell(p,r,s)}</div><button class="go" id="next">${done?(lv===1?'Next: three-part words':'Next: the word workshop'):'Next word'}</button>`);
+      $('#next').onclick=()=>{if(done)return ui.go(lv+1);at++;racks();clue()}}
+    else{HUB.sound.no();$('#say').innerHTML=`<div class="ask"><h3>Not that one</h3><p>${m.ok?`“${join(p,r,s)}” ${REAL.has(join(p,r,s))?'means':'would mean'} “${m.text}.” You need “${c[0]}.”`:m.text}</p></div>`}}}
+function shop(msg=''){
+  const f=()=>`<h3>Real words found: ${found.size}${found.size<GOAL?` of ${GOAL}`:''}</h3>${found.size?`<div class="found">${[...found].map(w=>`<span>${w}</span>`).join('')}</div>`:''}${odd.size?`<h3>Words you invented</h3><div class="found">${[...odd].map(w=>`<span>${w}</span>`).join('')}</div>`:''}`;
+  panel(`${msg}<h2>Word workshop</h2><p>Snap together any parts you like. Find ${GOAL} real words for a star. Invented words are welcome too!</p><button class="go" id="go" disabled>Make this word</button><div id="say"></div><div id="list" style="display:grid;gap:10px">${f()}</div>`);
+  bench();
+  $('#go').onclick=()=>{const [p,r,s]=pick,w=join(p,r,s),m=meaning(p,r,s);let banner='';
+    if(!m.ok){HUB.sound.no();$('#say').innerHTML=`<div class="ask"><h3>These parts don’t snap</h3><p>${m.text}</p></div>`;return}
+    const real=REAL.has(w),isNew=!found.has(w);if(real){found.add(w);if(isNew&&found.size===GOAL)banner=ui.win(3);else HUB.sound.yes()}else{odd.add(w);HUB.sound.yes()}
+    $('#say').innerHTML=`${banner}<div class="${real?'ask':'story'}"><h3>${w}</h3><p>${real?`A real word! It means “${m.text}.”`:`Not in our word list, so you may have invented it! It would mean “${m.text}.” When could you use it?`}</p>${spell(p,r,s)}</div>`;$('#list').innerHTML=f()}}
+ui=HUB.page({id:'word-works',levels:['Two parts','Three parts','Workshop'],start,teacher:`<p>Children build words from a beginning (prefix), a main word (root) and an ending (suffix), and see how each part changes the meaning. Plan about 20 minutes.</p>
+<h3>What each level practices</h3><ul><li><b>Two parts.</b> Matching a meaning to one added part.</li><li><b>Three parts.</b> Keeping track of two added parts at once.</li><li><b>Workshop.</b> Finding real words and inventing new ones. An invented word still has a meaning you can work out.</li></ul>
+<h3>Good to know</h3><p>The word list is short, so a real word may sometimes be called invented. Children can look it up in a dictionary. Some parts have more meanings than the one shown: <b>un-</b> can mean “not” (unfair) or “do the opposite” (unpack).</p>
+<h3>Questions worth asking</h3><ul><li>Why can you <b>re</b>-pack but not <b>re</b>-kind?</li><li>What do <b>-ful</b> and <b>-less</b> have to do with each other?</li><li>What invented word would be really useful in our class?</li></ul><p>Found and invented words disappear when the page is closed. Stars are kept on this device.</p>`});
+}
+</script></body></html>

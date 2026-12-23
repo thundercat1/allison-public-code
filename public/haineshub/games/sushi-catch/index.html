@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Maki's Big Catch</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{border-radius:24px;overflow:hidden;position:relative;background:#0f5f8a}#scene{display:block;width:100%;height:auto}
+#hud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#0b3f5e;color:#fff;padding:10px 16px;font:600 20px/1.1 Fredoka,Nunito,sans-serif}
+#hud .t{background:#ffffff26;height:18px;border-radius:9px;overflow:hidden}#hud .t i{display:block;height:100%;background:var(--coin);transition:width .5s}
+#time.low{color:#ffb3a1}
+#catch{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#fffdf8;color:#15333b;border-radius:22px;padding:14px 22px;text-align:center;width:min(330px,80%);box-shadow:0 8px 0 #0004;animation:up .35s ease-out}
+#catch b{display:block;font:600 25px/1.1 Fredoka,Nunito,sans-serif}#catch .lb{font:700 38px/1 Fredoka,Nunito,sans-serif}#catch span{display:inline-block;color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:16px}#catch svg{width:100%;height:auto;display:block}
+@keyframes up{from{transform:translate(-50%,20%);opacity:0}}
+@keyframes bob{50%{transform:translateY(7px)}}.bob{animation:bob 2.4s ease-in-out infinite}
+.opts{display:grid;gap:8px}.opts button{text-align:left;font-size:19px;min-height:54px;border:3px solid transparent;color:var(--ink);opacity:1}.opts .yes{background:#bfe8c8;color:#0e3a1d;border-color:#2a8a4a}.opts .no{background:#ffd9cf;color:#5a1608;border-color:#c93b1e}
+.say{background:var(--tint);border-radius:18px;padding:14px;font-size:18px}
+form{display:flex;gap:8px}input{font:700 17px Nunito,sans-serif;color:inherit;background:var(--tint);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;flex:1;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:16px;padding:8px 13px}
+#quiz h2{font-size:25px}.haul{display:grid;gap:6px;margin:0;padding:0;list-style:none}.haul li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="Fishing spot"><div id="hud"><span id="time"></span><div class="t"><i id="fill"></i></div><span id="lbs" role="status"></span></div><svg id="scene" viewBox="0 0 900 560" aria-hidden="true"></svg><div id="catch" role="status" hidden></div></section><section id="panel" aria-label="Questions"></section></main>
+<script src="../../hub.js"></script><script src="topics.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fish=(a,b,tier=0)=>`<path d="M-62 0l-34-26q8 26 0 52z" fill="${b}"/><path d="M-20-24q20-26 44-18l-6 18zM-6 24q4 18-14 22-4-12-2-22z" fill="${b}"/><path d="M-66 0Q-20-38 34-28 66-20 74 0 66 20 34 28-20 38-66 0z" fill="${a}"/><path d="M-66 0Q-20 38 34 28 66 20 74 0 20 14-66 0z" fill="#fff" opacity=".45"/>${tier===4?'<path d="M-40-14l10-9 8 7 10-9 8 7 10-8 8 8" stroke="#6b716a" stroke-width="4" fill="none"/>':''}<path d="M36-18q-10 18 0 36" stroke="#0003" stroke-width="4" fill="none"/><circle cx="52" cy="-7" r="6" fill="#fff"/><circle cx="53" cy="-7" r="3.2" fill="#12242b"/>`;
+// Maki: a sushi roll standing on its end, rice face, seaweed wrap, chopstick fishing rod.
+const maki=mood=>`<g class="bob"><path d="M-34 60v26M22 60v26" stroke="#12331f" stroke-width="13" stroke-linecap="round"/><path d="M-88-16v62q0 34 82 34t82-34v-62z" fill="#1f4a31"/><path d="M34 78q42-8 42-32v-62l-30 12z" fill="#143523"/><ellipse cx="-6" cy="-18" rx="82" ry="58" fill="#1f4a31"/><ellipse cx="-6" cy="-20" rx="72" ry="49" fill="#fffaf0"/><g fill="#e9dfc9"><ellipse cx="-62" cy="-28" rx="6" ry="3.5"/><ellipse cx="-44" cy="8" rx="6" ry="3.5"/><ellipse cx="46" cy="-34" rx="6" ry="3.5"/><ellipse cx="40" cy="8" rx="6" ry="3.5"/><ellipse cx="-8" cy="22" rx="6" ry="3.5"/></g><path d="M-34-52q28-18 56 0l-6 12h-44z" fill="#ff8a5c"/><path d="M-22-54l-4 13M-6-59v18M10-55l4 14" stroke="#ffd2bd" stroke-width="4"/><circle cx="-10" cy="-61" r="0"/>
+<circle cx="-30" cy="-16" r="8" fill="#15262b"/><circle cx="18" cy="-16" r="8" fill="#15262b"/><circle cx="-27" cy="-19" r="2.7" fill="#fff"/><circle cx="21" cy="-19" r="2.7" fill="#fff"/><circle cx="-44" cy="0" r="7" fill="#ffb7a3"/><circle cx="32" cy="0" r="7" fill="#ffb7a3"/>${mood==='happy'?'<path d="M-18-4q12 20 24 0z" fill="#8a2f22"/>':mood==='oops'?'<circle cx="-6" cy="4" r="5" fill="#8a2f22"/>':'<path d="M-15-3q9 9 18 0" stroke="#15262b" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+<path d="M70 14q24 0 34-18" stroke="#1f4a31" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M92 14L236-128" stroke="#c98b4b" stroke-width="9" stroke-linecap="round"/><path d="M94 10L234-128" stroke="#e9b679" stroke-width="3" stroke-linecap="round"/></g>`;
+const SKY=[['#ffd9a8','#ffeccb'],['#bfe6f2','#e7f6ef'],['#8fc6ec','#cfeaf7']],SEA=[['#3f9c8f','#1d6a68'],['#2f8fb5','#125a7d'],['#1c6fa6','#0a3a66']];
+function scene(mood='ok'){const p=lv-1,far=[
+  '<path d="M0 230q120-60 260-30t280-20 360 20v60H0z" fill="#6aa65e"/><g fill="#3f7f49"><circle cx="640" cy="180" r="44"/><circle cx="700" cy="188" r="36"/><circle cx="800" cy="182" r="46"/></g>',
+  '<path d="M330 240l130-150 90 90 80-60 150 120z" fill="#7f9fb0"/><path d="M460 90l-42 48 24 12 20-14 22 16 20-18z" fill="#fff"/><path d="M0 240q200-40 460-14t440-10v40H0z" fill="#4f9160"/>',
+  '<path d="M560 236q90-60 190 0z" fill="#e8cf95"/><path d="M660 212q-6-50 14-84" stroke="#7a4a2b" stroke-width="10" fill="none"/><path d="M674 128q-50-20-70 14 40-14 70-14zq50-20 72 16-40-16-72-16zq-10-40-46-40 30 14 46 40zq14-38 50-34-32 10-50 34z" fill="#2f8f57"/>'][p];
+  $('#scene').innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${SKY[p][0]}"/><stop offset="1" stop-color="${SKY[p][1]}"/></linearGradient><linearGradient id="se" x2="0" y2="1"><stop stop-color="${SEA[p][0]}"/><stop offset="1" stop-color="${SEA[p][1]}"/></linearGradient></defs>
+  <rect width="900" height="260" fill="url(#sk)"/><circle cx="800" cy="70" r="38" fill="#fff3c4"/>${far}<path d="M0 244q75-14 150 0t150 0 150 0 150 0 150 0 150 0v320H0z" fill="url(#se)"/>
+  <g opacity=".3">${[[560,380,.9],[740,460,1.3],[420,490,.7],[640,520,.6]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?-s:s} ${s})"><path d="M-62 0l-34-26q8 26 0 52zM-66 0Q-20-38 34-28 66-20 74 0 66 20 34 28-20 38-66 0z" fill="#04263a"/></g>`).join('')}</g>
+  <g stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" fill="none"><path d="M520 300q16-9 32 0t32 0M720 340q16-9 32 0t32 0M430 420q16-9 32 0t32 0"/></g>
+  <path d="M40 296v220M170 296v220M300 296v200" stroke="#6b4028" stroke-width="22"/><path d="M0 280h340v30H0z" fill="#b9793f"/><path d="M0 304h340v10H0z" fill="#8c5727"/><path d="M80 280v24M160 280v24M240 280v24" stroke="#8c5727" stroke-width="4"/>
+  <g transform="translate(170 196)">${maki(mood)}</g><path d="M406 70Q500 120 520 306" stroke="#fff" stroke-width="2.5" fill="none"/><g class="bob"><circle cx="520" cy="312" r="12" fill="#fff"/><path d="M508 312a12 12 0 0 1 24 0z" fill="#e2573b"/></g>`}
+let ui,lv=1,S=null;
+const panel=h=>{$('#panel').innerHTML=h};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function hud(){const P=PLACES[lv-1],t=S?Math.max(0,Math.ceil(S.left)):P.secs,l=S?S.lbs:0;$('#time').textContent=mmss(t);$('#time').className=t<=20?'low':'';$('#fill').style.width=Math.min(100,l/P.goal*100)+'%';const x=`${l} of ${P.goal} lb`;if($('#lbs').textContent!==x)$('#lbs').textContent=x}
+function start(n){if(S)clearInterval(S.clock);S=null;lv=n;$('#catch').hidden=true;scene();hud();choose()}
+function choose(){const P=PLACES[lv-1];
+  panel(`<h2>What do you want to learn about?</h2><p class="say" id="maki">Hi, I’m Maki! Pick a topic and I’ll ask you questions. Every right answer catches a fish.</p><form id="f"><input id="topic" aria-label="Topic to learn about" placeholder="Type a topic" autocomplete="off" maxlength="60"><button>Ask Maki</button></form><div class="chips">${TOPICS.map((t,i)=>`<button data-i="${i}">${t.name}</button>`).join('')}<button data-i="all">Surprise me</button></div><p class="note"><b>${P.name} goal:</b> ${P.goal} pounds in ${P.secs/60} minutes. Rarer fish weigh more. The clock stops while you read an answer.</p>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const v=$('#topic').value,t=findTopic(v);if(t)return ready([t],t.name);HUB.sound.no();$('#maki').innerHTML=v.trim()?`Hmm, I don’t know about “${esc(v.trim())}” yet. Here is what I know. Pick one of these!`:'Type a topic, or pick one below.'};
+  $('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;HUB.sound.tap();b.dataset.i==='all'?ready(TOPICS,'a bit of everything'):ready([TOPICS[+b.dataset.i]],TOPICS[+b.dataset.i].name)};
+}
+function ready(topics,name){const P=PLACES[lv-1];
+  panel(`<h2>Ready to fish?</h2><p class="say">Great! Let’s fish with <b>${name.toLowerCase()}</b>. Get 5 right in a row for a lucky cast. That always hooks a rare fish or better.</p><p>Catch <b>${P.goal} pounds</b> in ${P.secs/60} minutes.</p><button class="go" id="go">Start fishing</button><button id="back">Pick another topic</button>`);
+  $('#back').onclick=choose;$('#go').onclick=()=>{S={topics,name,deal:dealer(topics),left:P.secs,lbs:0,streak:0,haul:[],miss:[],run:false,last:0};
+    S.clock=setInterval(()=>{const now=performance.now();if(S.run)S.left-=(now-S.last)/1000;S.last=now;hud();if(S.run&&S.left<=0)end()},200);ask()};
+}
+function ask(){const s=S;$('#catch').hidden=true;scene();const q=s.deal.next(),o=shuffle([q.right,...q.wrong]);s.run=true;s.last=performance.now();
+  panel(`<div id="quiz" style="display:grid;gap:14px"><p class="note">${s.streak?`${s.streak} in a row. ${5-s.streak%5===1?'<b>Next one is a lucky cast!</b>':''}`:'Answer to cast your line.'}</p><h2>${esc(q.q)}</h2><div class="opts">${o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div id="fb"></div></div>`);
+  $('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||!s.run)return;s.run=false;const ok=o[+b.dataset.i]===q.right;
+    document.querySelectorAll('.opts button').forEach((x,i)=>{x.disabled=true;if(o[i]===q.right){x.classList.add('yes');x.textContent+='  ✓'}});
+    if(ok){s.streak++;const f=hook(s.streak),r=RARITY[f.tier];s.haul.push(f);s.lbs+=f.lbs;scene('happy');f.tier>1?HUB.sound.win():HUB.sound.yes();hud();
+      const c=$('#catch');c.innerHTML=`<svg viewBox="-110 -55 200 110">${fish(f.a,f.b,f.tier)}</svg><span style="background:${r.color}">${r.name}</span><b>${f.name}</b><div class="lb">${f.lbs} lb</div>`;c.hidden=false;c.style.animation='none';c.offsetWidth;c.style.animation='';
+      if(s.lbs>=PLACES[lv-1].goal){setTimeout(()=>{if(S===s)end()},1900);return}
+      $('#fb').innerHTML='<button class="go" id="next">Cast again</button>';
+    }else{s.streak=0;s.miss.push(q);s.deal.missed(q);b.classList.add('no');b.textContent+='  ✗';scene('oops');HUB.sound.no();
+      $('#fb').innerHTML=`<div class="ask" style="margin-bottom:12px"><h3>That one got away</h3><p>The answer is <b>${esc(q.right)}</b>. ${esc(q.why)}</p><p class="note">The clock is stopped. Take your time.</p></div><button class="go" id="next">Cast again</button>`}
+    $('#next').onclick=ask;$('#next').focus({preventScroll:true});if(matchMedia('(max-width:900px)').matches)(ok?$('#board'):$('#fb')).scrollIntoView({behavior:'smooth',block:'nearest'})};
+}
+function end(){const s=S,P=PLACES[lv-1],won=s.lbs>=P.goal;clearInterval(s.clock);S={...s,run:false};$('#catch').hidden=true;scene(won?'happy':'ok');
+  const best=[...s.haul].sort((a,b)=>b.lbs-a.lbs),miss=[...new Map(s.miss.map(q=>[q.q,q])).values()].slice(0,5);
+  panel(`${won?ui.win(lv):''}<h2>${won?'What a catch!':'Time’s up!'}</h2><p>${won?`You reached ${s.lbs} pounds with ${mmss(Math.max(0,s.left))} to spare.`:`You caught ${s.lbs} pounds. The goal was ${P.goal}. Every question you practiced makes the next trip easier.`}</p>${best.length?`<h3>${best.length} fish. Your heaviest:</h3><ul class="haul">${best.slice(0,4).map(f=>`<li><span>${f.name} (${RARITY[f.tier].name.toLowerCase()})</span><b>${f.lbs} lb</b></li>`).join('')}</ul>`:''}${miss.length?`<div class="ask"><h3>Worth another look</h3>${miss.map(q=>`<p>${esc(q.q)} <b>${esc(q.right)}</b></p>`).join('')}</div>`:''}<button class="go" id="again">Fish again</button><div class="row"><button id="topicb">New topic</button>${lv<3?`<button id="nx">Go to the ${PLACES[lv].name.toLowerCase()}</button>`:''}</div>`);
+  const {topics,name}=s;$('#again').onclick=()=>{S=null;hud();ready(topics,name)};$('#topicb').onclick=()=>ui.go(lv);if(lv<3)$('#nx').onclick=()=>ui.go(lv+1)}
+ui=HUB.page({id:'sushi-catch',levels:PLACES.map(p=>p.name),start,teacher:`<p>Maki the sushi roll asks questions on a topic the child picks. Right answers catch fish. Rarer fish weigh more, and the goal is a total weight before time runs out. Each trip lasts 3 to 4 minutes.</p>
+<h3>Topics</h3><p>${TOPICS.map(t=>t.name).join(', ')}. Math questions are made fresh every time. The other topics draw from a set of 12 questions each, so they will repeat over several trips.</p>
+<h3>How it stays fair</h3><ul><li>The clock stops while a child reads an answer, so slowing down to learn costs nothing.</li><li>A missed question comes back a few casts later.</li><li>Which fish bites is partly luck. Five right in a row always brings a rare fish or better, so knowing the answers matters most.</li></ul>
+<h3>Typing a topic</h3><p>Maki matches what a child types to the list above and says so when a topic isn’t there. Nothing typed leaves the device.</p>`});
+}
+</script></body></html>
