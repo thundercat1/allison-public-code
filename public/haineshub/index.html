@@ -1,52 +1,78 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>HainesHub</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Fredoka:wght@600&display=swap">
 <link rel="stylesheet" href="hub.css">
 <style>
-body{min-height:100vh;background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cpath d='M20 40q12-10 24 0t24 0M130 95q12-10 24 0t24 0' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")}
-.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:28px max(4vw,16px) 0;color:#fff;max-width:1240px;margin:auto}
-.top h1{font-size:clamp(40px,6vw,60px);line-height:1}.top p{font-size:20px;margin-right:auto}
-#count{display:flex;gap:8px;align-items:center;background:var(--coin);color:var(--coinink);border-radius:16px;padding:10px 16px;font:600 20px/1 Fredoka,Nunito,sans-serif}#count .star{width:26px;height:26px;fill:#fff}
-#isles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 40px;max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px}
-.isle{color:#fff;text-decoration:none;display:grid;justify-items:center;text-align:center;border-radius:28px;padding:8px 8px 16px}
-.isle:nth-child(even){margin-top:44px}.isle:nth-child(odd){margin-bottom:44px}
-.isle svg.land{width:100%;max-width:470px;height:auto;transition:transform .2s}.isle:hover svg.land{transform:translateY(-8px)}
-.isle h2{font-size:28px;line-height:1.1}.isle p{font-size:18px;max-width:30ch}.isle .sub{font-weight:800;font-size:16px;color:var(--coin)}
-.isle .got{display:flex;gap:4px;margin-top:6px;min-height:24px}.isle .got .star{width:24px;height:24px}
-footer{color:#fff;padding:0 max(4vw,16px) 32px;max-width:1240px;margin:auto}footer button{background:var(--sea2);color:#fff;font-size:15px}
-.isle:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 20px)}
-@media(max-width:640px){#isles{grid-template-columns:minmax(0,1fr)}.isle:nth-child(n){margin:0;width:100%}.isle:last-child:nth-child(odd){width:100%}}
+:root{color-scheme:dark;--card:#24222b;--ink:#f6f3ee;--soft:#b8b2c0;--tint:#33303c;--line:#3f3b4a}
+body{min-height:100vh;background:#15141a;color:#f6f3ee;font:500 16px/1.45 Archivo,system-ui,sans-serif}
+h1,h2,h3,button,.big{font-family:Archivo,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:0 max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:20px}
+.top h1{font-size:28px;line-height:1;font-weight:900;font-stretch:120%;margin-right:auto}
+.top a,.top div,.top button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:10px;background:#24222b;color:#f6f3ee;font:700 15px/1.2 Archivo,system-ui,sans-serif;text-decoration:none}
+.top a:hover,.top button:hover{background:#3a3645}.top svg{width:24px;height:24px;flex:none}.top .chef{padding-block:0}.top .chef svg{width:34px;height:42px}
+.cover{display:block;width:100%;height:100%}
+#hero{position:relative;display:block;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;height:clamp(300px,36vw,430px)}
+#hero .cover{position:absolute;inset:0}
+#hero div{position:absolute;inset:auto 0 0 0;padding:90px clamp(18px,3vw,36px) clamp(18px,3vw,32px);background:linear-gradient(#0000,#000c);display:grid;justify-items:start;gap:6px}
+#hero h2{font-size:clamp(36px,5vw,60px);line-height:1;font-weight:900;font-stretch:115%}#hero p{font-size:18px}
+#hero b{background:#fff;color:#15141a;border-radius:10px;padding:12px 30px;font-size:18px;font-weight:800;margin-top:8px}#hero:hover b{background:#ffd257}
+#bar{display:flex;flex-wrap:wrap;gap:6px;padding-block:26px 14px}
+#bar button{background:none;color:#b8b2c0;font-size:17px;font-weight:700;border-radius:10px;padding:8px 14px}#bar button:hover{color:#fff}#bar [aria-pressed=true]{background:#f6f3ee;color:#15141a}#bar [aria-pressed=true]:hover{color:#15141a}#bar #any{margin-left:auto;background:#24222b;color:#f6f3ee}
+#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;padding-bottom:40px}
+.game{color:inherit;text-decoration:none;display:grid;grid-template-rows:auto auto 1fr;gap:4px}
+.pic{aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin-bottom:8px;outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s}.game:hover .pic{outline-color:#f6f3ee}
+.pic .cover{transition:transform .3s}.game:hover .cover{transform:scale(1.05)}
+.game h2{font-size:21px;line-height:1.15;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center}.game h2 span{display:flex;gap:2px;flex:none}.game .star{width:18px;height:18px;color:#6d6878}
+.game p{color:#b8b2c0}
+footer{padding-bottom:32px}footer button{background:none;color:#b8b2c0;font-size:15px;font-weight:600;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:960px){#games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.top h1{width:100%}.top a,.top div,.top button{padding:6px 10px;gap:6px;font-size:14px}#games{gap:18px 12px}.game h2{font-size:17px;display:grid;gap:4px;justify-content:start}.game p{font-size:14px;line-height:1.35}#bar #any{margin-left:0}#bar button{padding:8px 11px;font-size:16px}}
 </style></head><body>
-<div class="top"><h1>HainesHub</h1><p>Pick an island. Play to learn.</p><div id="count"></div></div>
-<main id="isles"></main>
-<footer><button id="fresh">Clear stars for a new player</button></footer>
-<dialog id="sure"><h2>Clear all the stars?</h2><p>Every star on this device will be erased. You can't get them back, but you can earn them again.</p><div class="row"><button id="yes">Clear the stars</button><button id="no">Keep them</button></div></dialog>
-<script src="hub.js"></script>
+<header class="top wrap" id="top"></header>
+<main class="wrap"><a id="hero"></a>
+<div id="bar"><button data-k="" aria-pressed="true">All</button><button data-k="quiz" aria-pressed="false">Quiz</button><button data-k="play" aria-pressed="false">Strategy</button><button id="any">Random game</button></div>
+<div id="games"></div></main>
+<footer class="wrap"><button id="fresh">Reset for a new player</button></footer>
+<dialog id="sure"><h2>Reset everything?</h2><p>This erases stars, money, chefs, rocks and question levels on this device. You can’t undo it.</p><div class="row"><button id="yes">Reset</button><button id="no">Cancel</button></div></dialog>
+<script src="hub.js"></script><script src="games/sushi-cafe/money.js"></script><script src="games/sushi-cafe/chefs.js"></script>
 <script>
 {
-const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0h8v-22h-8z" fill="#7a4a2b"/><circle cy="-36" r="22" fill="#2f8f57"/><path d="M0-58a22 22 0 0 1 0 44 30 30 0 0 0 0-44z" fill="#237247"/></g>`;
-const hut=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M-22 0v-26h44V0z" fill="#fff1d2"/><path d="M6 0v-26h16V0z" fill="#e6cf9f"/><path d="M-30-24L0-52l30 28z" fill="${c}"/><path d="M-6 0v-15H5V0z" fill="#6b4028"/></g>`;
-// One picture per island. Anything not listed here gets plain trees.
-const ART={
-'sushi-catch':`${tree(96,182)}${tree(140,190,.7)}<path d="M250 190h150v12H250z" fill="#b9793f"/><path d="M280 200v26M370 200v24" stroke="#6b4028" stroke-width="10"/><g transform="translate(262 134)"><path d="M-62-14v44q0 26 58 26t58-26v-44z" fill="#1f4a31"/><path d="M26 54q28-6 28-24v-44l-22 10z" fill="#143523"/><ellipse cx="-4" cy="-16" rx="58" ry="42" fill="#1f4a31"/><ellipse cx="-4" cy="-18" rx="50" ry="35" fill="#fffaf0"/><path d="M-24-40q20-13 40 0l-5 9h-30z" fill="#ff8a5c"/><circle cx="-21" cy="-15" r="6" fill="#15262b"/><circle cx="13" cy="-15" r="6" fill="#15262b"/><circle cx="-32" cy="-4" r="5" fill="#ffb7a3"/><circle cx="24" cy="-4" r="5" fill="#ffb7a3"/><path d="M-13-6q9 14 18 0z" fill="#8a2f22"/><path d="M50 14L132-84" stroke="#c98b4b" stroke-width="7" stroke-linecap="round"/><path d="M132-84q26 40 24 128" stroke="#fff" stroke-width="2.5" fill="none"/></g><g transform="translate(418 192) rotate(-70) scale(.36)"><path d="M-62 0l-34-26q8 26 0 52zM-66 0Q-20-38 34-28 66-20 74 0 66 20 34 28-20 38-66 0z" fill="#ffd257"/><circle cx="50" cy="-7" r="7" fill="#12242b"/></g>`,
-'meadow-watch':`<path d="M120 150l62-92 46 60 30-38 70 70z" fill="#6f8f9c"/><path d="M182 58l-20 30 14 8 10-8 12 10 6-9zM258 80l-14 18 12 6 10-6 8 3z" fill="#fff"/>${tree(110,186)}${tree(352,176,.9)}
-<g transform="translate(236 138)"><path d="M-34 6q30-14 58-2l6-24 12-2 14 8-12 8-6 24-6 36h-7l-2-28q-22 6-38 0l-4 28h-7l-1-30q-8-6-7-18z" fill="#a5683a"/><path d="M36-22l-4-20m4 8l10-10m-14 4l-10-8" stroke="#6b4028" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="42" cy="-14" r="2.4" fill="#2a1408"/></g>`,
-'honey-cake-bakery':`${tree(100,184)}<path d="M150 190V104h170v86z" fill="#fff1d2"/><path d="M270 190V104h50v86z" fill="#ead2a0"/><path d="M136 108l20-44h158l20 44z" fill="#e2573b"/><path d="M176 108l9-44h26l-3 44zM240 108l-1-44h26l7 44z" fill="#fff"/><path d="M166 176v-48h72v48z" fill="#7cc7d6"/><path d="M256 190v-58h40v58z" fill="#7a4a2b"/>
-<g transform="translate(202 172)"><path d="M-28 0v-18h56V0z" fill="#d98a2b"/><path d="M-28-18h56v7q-7 7-14 0-7 9-14 0-7 7-14 0-7 7-14 0z" fill="#ffd257"/><path d="M0-18V0" stroke="#8c5211" stroke-width="3"/></g>${tree(362,180,.8)}`,
-'word-works':`${tree(92,180,.8)}${[['un','#ff8a6b',128],['fair','#ffd257',204],['ness','#7fd1c0',294]].map(([t,c,x],i)=>`<g transform="translate(${x} ${i%2?122:134})"><rect width="${[72,86,82][i]}" height="54" rx="10" fill="${c}"/><path d="M0 44h${[72,86,82][i]}v0q0 10-10 10H10Q0 54 0 44z" fill="#0002"/><text x="${[36,43,41][i]}" y="35" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#2b1c05">${t}</text></g>`).join('')}<path d="M190 120V70h70v50" fill="none" stroke="#6b4028" stroke-width="8"/><path d="M225 70v26" stroke="#6b4028" stroke-width="5"/><path d="M213 96h24l-5 12h-14z" fill="#51666c"/>`,
-'where-songs-travel':`<path d="M150 150l56-84 58 84z" fill="#6f8f9c"/><path d="M206 66l-18 27 12 7 8-8 10 8 6-7z" fill="#fff"/>${hut(130,186,'#e2573b')}${hut(250,176,'#7a5bb5')}${hut(345,188,'#e79a1c')}<path d="M160 188q40 12 66-8M282 180q20 14 34 8" stroke="#fff1d2" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/><g fill="#ffd257"><ellipse cx="292" cy="92" rx="10" ry="7"/><path d="M298 92V52l26-7v38h-5V54l-16 4v34z"/><ellipse cx="314" cy="84" rx="10" ry="7"/></g>`};
-const land=id=>`<svg class="land" viewBox="0 0 460 250" aria-hidden="true"><ellipse cx="230" cy="204" rx="216" ry="42" fill="#fff" opacity=".16"/><ellipse cx="230" cy="200" rx="198" ry="36" fill="#f2d79b"/><path d="M50 188q30-44 90-40t100-10 100 14 72 36q-60 28-180 28T50 188z" fill="#8ed65f"/><path d="M50 188q60 18 182 16t180-16q-60 28-180 28T50 188z" fill="#62b045"/>${ART[id]||tree(180,186)+tree(270,182)}</svg>`;
+// Cover art, one per game. Anything not listed gets a plain color.
+const rays=(x,y,n,r,c)=>Array.from({length:n},(_,i)=>`<path d="M${x} ${y}L${x+r*Math.cos(i*6.283/n)} ${y+r*Math.sin(i*6.283/n)}L${x+r*Math.cos((i+.45)*6.283/n)} ${y+r*Math.sin((i+.45)*6.283/n)}z" fill="${c}"/>`).join('');
+const COVER={
+'sushi-catch':`<path d="M0 0h320v200H0z" fill="#0a2f4f"/><path d="M0 0h320v52q-40 14-80 0t-80 0-80 0-80 0z" fill="#1d6f9c"/><path d="M60 40L20 200h60L110 44zM190 40l30 160h70L230 44z" fill="#fff" opacity=".05"/><g fill="#12456c"><path d="M20 160q20-16 48-4l12-9v26l-12-9q-28 12-48-4zM250 96q14-11 32-3l9-6v18l-9-6q-18 8-32-3z"/></g><path d="M196 0v84" stroke="#e8f3f7" stroke-width="1.5"/><path d="M196 84q0 12-9 12-7 0-7-7" stroke="#e8f3f7" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(118 122) rotate(-14)"><path d="M-56 0l-34-30q10 30 0 60z" fill="#c23b1e"/><path d="M-60 0Q-16-42 40-26 66-16 70 0 60 20 36 28-18 40-60 0z" fill="#f0683a"/><path d="M-60 0Q-18 40 36 28 60 20 70 0 10 18-60 0z" fill="#ffd9a8"/><path d="M-14-32q18-26 42-16l-4 20z" fill="#c23b1e"/><path d="M34-22q-12 22 0 46" stroke="#a83316" stroke-width="4" fill="none"/><circle cx="50" cy="-8" r="6" fill="#fff"/><circle cx="51" cy="-8" r="3" fill="#0a1a26"/></g>`,
+'sushi-cafe':`<path d="M0 0h320v200H0z" fill="#7a1420"/><circle cx="160" cy="96" r="78" fill="#f04a34"/>${rays(160,96,24,260,'#8f1b28')}<circle cx="160" cy="96" r="74" fill="#f04a34"/><path d="M0 158h320v42H0z" fill="#2a0d10"/><path d="M0 154h320v8H0z" fill="#d99a58"/><path d="M84 128q0-26 76-26t76 26q0 26-76 26t-76-26z" fill="#fff8ec"/><path d="M68 112q12-46 92-46t92 46q-18 18-92 18t-92-18z" fill="#ff8a5c"/><path d="M106 78l-14 40M138 70l-12 54M170 68l-8 58M202 74l-8 48M228 86l-6 30" stroke="#ffd2bd" stroke-width="7" stroke-linecap="round"/><path d="M230 20L312 96M246 8l74 74" stroke="#2a0d10" stroke-width="6" stroke-linecap="round"/>`,
+'gem-dig':`<path d="M0 0h320v200H0z" fill="#120d1c"/><path d="M0 0h320v200H0zM160 14L58 60 40 150l70 50h110l64-54-14-88z" fill="#2c2340" fill-rule="evenodd"/><path d="M0 0l58 60L40 150 0 200zM320 0l-50 58 14 88 36 54z" fill="#3b2f55"/><path d="M0 0h160v14L58 60z" fill="#4a3b69"/>${rays(160,108,14,150,'#e0284f22')}<path d="M118 62h84l36 40-78 82-78-82z" fill="#e0284f"/><path d="M118 62l-36 40h42zM202 62l36 40h-42z" fill="#ff8397"/><path d="M124 102h72l-36 82z" fill="#a80f34"/><path d="M118 62l6 40 36-40 36 40 6-40z" fill="#ffc2cc"/><path d="M160 62l36 40h-72z" fill="#ff5a78"/><path d="M34 178l10-14h18l10 14-19 18zM258 170l8-11h15l8 11-15 15z" fill="#2fae8a"/>`,
+'meadow-watch':`<path d="M0 0h320v200H0z" fill="#f2a65a"/><circle cx="214" cy="84" r="40" fill="#ffe3a8"/><path d="M0 120l60-58 44 40 52-66 66 70 38-32 60 50v76H0z" fill="#b5533c"/><path d="M0 148q60-34 130-14t190-12v78H0z" fill="#6b2d3c"/><path d="M0 172q90-26 180-8t140-6v42H0z" fill="#2b1626"/><g transform="translate(96 164)" fill="#2b1626"><path d="M-30-34q26-12 50-4l10-30 14-2 14 10-14 8-10 26-4 38h-6l-3-28q-20 6-36 0l-5 28h-6l-2-30q-6-8-2-16z"/><path d="M36-68q-14-14-10-32M31-84l-14-6M40-70q10-14 24-18M50-80l2-14" stroke="#2b1626" stroke-width="4" fill="none" stroke-linecap="round"/></g>`,
+'honey-cake-bakery':`<path d="M0 0h320v200H0z" fill="#f3b32b"/><path d="M0 200L200 0h120v200z" fill="#e99a17"/><g transform="translate(160 104)"><circle cy="8" r="80" fill="#8c4a12"/><circle r="80" fill="#fff1cf"/><path d="M0 0V-80A80 80 0 0 1 56.6-56.6z" fill="#d1491f" transform="translate(12 -26)"/><path d="M0 0V-80A80 80 0 0 1 56.6-56.6z" fill="#f3b32b"/><g stroke="#8c4a12" stroke-width="4"><path d="M0-80V80M-80 0H80M-56.6-56.6L56.6 56.6M56.6-56.6L-56.6 56.6"/></g></g><text x="292" y="60" text-anchor="end" font-family="Archivo,sans-serif" font-weight="900" font-size="44" fill="#4a2206">1/8</text>`,
+'word-works':`<path d="M0 0h320v200H0z" fill="#e9e2d2"/><path d="M0 0h108v200H0z" fill="#1f6f5c"/><path d="M108 0h134v200H108z" fill="#f2553d"/><g font-family="Archivo,sans-serif" font-weight="900" text-anchor="middle"><text x="54" y="128" font-size="76" fill="#e9e2d2">un</text><text x="175" y="128" font-size="70" fill="#1c1418">fair</text><text x="284" y="124" font-size="52" fill="#1f6f5c">+?</text></g><path d="M108 78q22 22 0 44zM242 78q22 22 0 44z" fill="#1f6f5c"/><path d="M242 78q22 22 0 44z" fill="#f2553d"/>`,
+'where-songs-travel':`<path d="M0 0h320v200H0z" fill="#123f4a"/><path d="M34 44q60-34 140-18t120 34 8 100-120 22-130-10-44-60 26-68z" fill="#d8c48a"/><path d="M120 24q20 50-14 86t10 72" stroke="#3f93a8" stroke-width="12" fill="none"/><path d="M190 120l28-46 18 24 14-18 26 40z" fill="#8c7446"/><g stroke="#c2321f" stroke-width="5" fill="none" stroke-dasharray="3 10" stroke-linecap="round"><path d="M64 84q50 20 96-14t84-14M64 84q10 60 80 66t112-6"/></g><g fill="#c2321f" stroke="#fff6dc" stroke-width="4"><circle cx="64" cy="84" r="11"/><circle cx="160" cy="70" r="9"/><circle cx="244" cy="56" r="9"/><circle cx="144" cy="150" r="9"/><circle cx="256" cy="144" r="9"/></g><path d="M80 66V30l26-7v34" stroke="#1c1418" stroke-width="5" fill="none"/><ellipse cx="73" cy="67" rx="9" ry="6" fill="#1c1418"/><ellipse cx="99" cy="58" rx="9" ry="6" fill="#1c1418"/>`};
+const cover=id=>`<svg class="cover" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${COVER[id]||'<path d="M0 0h320v200H0z" fill="#3a5a8c"/>'}</svg>`;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const ROCKS=12,$=s=>document.querySelector(s); // how many rocks Gem Dig has
+const link=g=>g.url||`games/${g.id}/index.html`;
+let kind='';
 function draw(){
-  isles.innerHTML=HUB.GAMES.map(g=>{const n=HUB.stars(g.id).length;return `<a class="isle" href="${g.url||`games/${g.id}/index.html`}">${land(g.id)}<h2>${g.name}</h2><span class="sub">${g.subject}</span><p>${g.about}</p>${g.stars?`<span class="got" role="img" aria-label="${n} of ${g.stars} stars">${Array.from({length:g.stars},(_,i)=>HUB.star(i<n)).join('')}</span>`:''}</a>`}).join('');
-  const all=HUB.GAMES.reduce((s,g)=>s+g.stars,0),got=HUB.GAMES.reduce((s,g)=>s+HUB.stars(g.id).length,0);
-  count.innerHTML=HUB.star(true)+`${got} of ${all} stars`;
+  const M={...bank.fresh(),...read('haineshub-money',{})},rocks=read('haineshub-rocks',[]).length,sum=f=>HUB.GAMES.reduce((s,g)=>s+f(g),0),last=HUB.GAMES.find(g=>g.id===HUB.last);
+  $('#top').innerHTML=`<h1>HainesHub</h1><div>${HUB.star(true)}${sum(g=>HUB.stars(g.id).length)}/${sum(g=>g.stars)} stars</div>
+    <a href="games/gem-dig/index.html#rocks"><svg viewBox="0 0 60 62" aria-hidden="true"><path d="M14 10h32l12 16-28 30L2 26z" fill="#e0284f"/><path d="M14 10L2 26h14zM46 10l12 16H44z" fill="#ff8397"/></svg>${rocks}/${ROCKS} rocks</a>
+    <a class="chef" href="games/sushi-cafe/index.html#money">${chef(M.skin)}$${M.cash+M.saved}<span hidden>, money and chefs</span></a>
+    <button id="snd" aria-pressed="${HUB.soundOn}">${HUB.soundOn?'Sound on':'Sound off'}</button>`;
+  const h=last||HUB.GAMES.find(g=>g.id==='gem-dig');
+  $('#hero').href=link(h);$('#hero').innerHTML=`${cover(h.id)}<div><h2>${h.name}</h2><p>${h.about}</p><b>${last?'Keep playing':'Play'}</b></div>`;
+  $('#games').innerHTML=HUB.GAMES.filter(g=>!kind||g.kind===kind).map(g=>{const n=HUB.stars(g.id).length;return `<a class="game" href="${link(g)}"><div class="pic">${cover(g.id)}</div><h2>${g.name}${g.stars?`<span role="img" aria-label="${n} of ${g.stars} stars">${Array.from({length:g.stars},(_,i)=>HUB.star(i<n)).join('')}</span>`:''}</h2><p>${g.subject}. ${g.about}</p></a>`}).join('');
+  $('#bar').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));
 }
-const isles=document.getElementById('isles'),count=document.getElementById('count'),sure=document.getElementById('sure');
-document.getElementById('fresh').onclick=()=>sure.showModal();
-document.getElementById('no').onclick=()=>sure.close();
-document.getElementById('yes').onclick=()=>{HUB.reset();sure.close();draw()};
-addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+const sure=$('#sure');
+$('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='any'){const a=document.querySelectorAll('.game');return a[Math.floor(Math.random()*a.length)].click()}kind=b.dataset.k;draw()};
+$('#top').onclick=e=>{if(e.target.closest('#snd')){HUB.toggleSound();draw();$('#snd').focus()}};
+$('#fresh').onclick=()=>sure.showModal();
+$('#no').onclick=()=>sure.close();
+$('#yes').onclick=()=>{HUB.reset();sure.close();draw()};
+addEventListener('pageshow',e=>{if(e.persisted){HUB.refresh();draw()}});
+addEventListener('hubback',()=>{HUB.refresh();draw()});
 draw();
 }
 </script></body></html>
