@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sushi Cafe</title>
+<meta name="claude:search" content="A sushi cafe game for 3rd graders. Animal customers order sushi, the player taps food to serve them, and right answers to school questions restock the shelves. Coins unlock foods, go into savings or a pretend stock market, or buy chef skins. Bright cartoon cafe scene with three levels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{border-radius:24px;overflow:hidden;position:relative;background:#f7c98b;color:#3a1d10}
+#hud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#8a2f22;color:#fff;padding:10px 16px;font:600 20px/1.1 Fredoka,Nunito,sans-serif}
+#hud .t{background:#ffffff33;height:18px;border-radius:9px;overflow:hidden}#hud .t i{display:block;height:100%;background:var(--coin);transition:width .3s}
+#awn{height:34px;background:repeating-linear-gradient(90deg,#e2573b 0 44px,#fff6e6 44px 88px);border-radius:0 0 14px 14px;box-shadow:0 5px 0 #0002}
+#seats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:14px 12px 0;min-height:290px;align-items:end}
+.seat{display:grid;justify-items:center;align-content:end;position:relative;min-height:270px}
+.bub{background:#fffdf8;border-radius:18px;padding:6px 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-bottom:8px;position:relative}
+.bub::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:#fffdf8;border-bottom:0}
+.bub span{width:54px;position:relative}.bub .ok{opacity:.35}.bub .ok::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:700 34px/1 Fredoka,sans-serif;color:#0e5a2a}
+.bub span.ok{opacity:1}.bub .ok svg{opacity:.3}
+.food{display:block;width:100%;height:auto}
+.guest{width:min(150px,100%);display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(60px);opacity:0}}
+.pat{width:80%;height:12px;border-radius:6px;background:#0003;overflow:hidden;position:absolute;bottom:8px}.pat i{display:block;height:100%;background:#38b29b}.pat.low i{background:#c93b1e}
+.pay{position:absolute;top:34%;font:700 26px/1.1 Fredoka,sans-serif;background:var(--coin);color:var(--coinink);border-radius:14px;padding:6px 12px;animation:fly 1.3s ease-out forwards;z-index:2;text-align:center}
+.pay.sad{background:#fffdf8;color:#5a1608;font-size:19px}
+@keyframes fly{0%{transform:translateY(20px);opacity:0}20%,75%{transform:none;opacity:1}100%{transform:translateY(-34px);opacity:0}}
+#counter{background:#a5602f;border-top:14px solid #c98247;padding:14px 12px;display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+#chef{align-self:end;margin-top:-60px}#chef svg{display:block;width:100%;max-width:150px;margin:auto}
+#counter button{background:#fffdf8;color:#3a1d10;padding:8px 4px;border-radius:18px;display:grid;justify-items:center;gap:2px;line-height:1.1;font-size:16px;opacity:1;touch-action:manipulation;align-content:start}
+#counter button:active{transform:scale(.96)}#counter .food{max-width:92px}
+#counter button.none{background:#ead9c2}#counter button.none .food{opacity:.35}
+#counter small{font:800 15px/1.2 Nunito,sans-serif}
+#stop{position:absolute;inset:0;background:#2a0d05a6;display:grid;place-items:center;color:#fff;font:600 26px/1.2 Fredoka,sans-serif;text-align:center;padding:20px;z-index:3}
+.opts{display:grid;gap:8px}.opts button{text-align:left;font-size:19px;min-height:54px;border:3px solid transparent;color:var(--ink);opacity:1}.opts .yes{background:#bfe8c8;color:#0e3a1d;border-color:#2a8a4a}.opts .no{background:#ffd9cf;color:#5a1608;border-color:#c93b1e}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:16px;padding:8px 13px}
+.line{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}.line .row{grid-column:1/-1}.line b{font:600 18px/1.2 Fredoka,sans-serif;display:block}
+.line button{font-size:16px;padding:8px 10px}.line .re{background:var(--leaf);color:#04251e}.line .re.need{background:var(--go);color:var(--goink)}
+.bank{font:600 22px/1.1 Fredoka,sans-serif}
+#town{display:grid;gap:16px}#town section{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:14px}#town h2{font-size:27px;line-height:1.1}
+.co{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.co svg{width:100%;height:56px}.co .row{grid-column:1/-1}.co b{font:600 20px/1.2 Fredoka,sans-serif;display:block}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.skins button{display:grid;justify-items:center;align-content:start;gap:2px;font-size:16px;line-height:1.15;padding:10px 6px;border:3px solid transparent;opacity:1}.skins svg{width:88px}.skins .off svg{filter:grayscale(1);opacity:.4}.skins [aria-pressed=true]{border-color:var(--leaf)}.skins small{font:800 15px/1.2 Nunito,sans-serif}
+.got{display:flex;gap:14px;align-items:center;background:var(--coin);color:var(--coinink);border-radius:18px;padding:12px}.got svg{width:90px;flex:none}.got>div>svg{display:block;margin:0 auto 4px}
+.ask .row button{background:var(--card)}.season{background:#1d2f6b;color:#fff;border-radius:18px;padding:16px;display:grid;gap:12px}.season .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.season .duo svg{width:110px;max-width:100%;display:block;margin:auto}.season small{font:800 15px/1.2 Nunito,sans-serif;display:block}.season.Spring{background:#8a2a5e}.season.Summer{background:#0b5f86}.season.Fall{background:#6e3210}
+@media(max-width:900px){#panel.first{order:-1}}
+@media(max-width:600px){#counter button{padding-inline:1px}#counter button>span{font-size:13px}#chef{margin-top:-30px}#seats{min-height:220px;gap:4px;padding:10px 6px 0}.seat{min-height:210px}.bub span{width:34px}.bub .ok::after{font-size:24px}#counter{padding:10px 6px;gap:5px}#counter button{font-size:14px}#counter small{font-size:14px}#hud{font-size:17px}}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="Your cafe"><div id="hud"><span id="time"></span><div class="t"><i id="fill"></i></div><span id="sum"></span></div><div id="awn"></div><div id="seats"></div><div id="counter"></div><div id="stop"></div></section><div id="town" hidden></div><section id="panel" aria-label="Kitchen"></section></main>
+<script src="../../hub.js"></script><script src="../sushi-catch/topics.js"></script><script src="model.js"></script><script src="money.js"></script><script src="chefs.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- Pictures ----------
+const roll=(mid)=>`<path d="M14 34v22q0 18 36 18t36-18V34z" fill="#1f4a31"/><ellipse cx="50" cy="34" rx="36" ry="20" fill="#1f4a31"/><ellipse cx="50" cy="33" rx="31" ry="16" fill="#fffaf0"/>${mid}`;
+const rice=`<path d="M14 58q0-18 36-18t36 18q0 16-36 16T14 58z" fill="#fffaf0" stroke="#e3d5bb" stroke-width="2"/>`;
+const PIC={
+  cucumber:roll('<ellipse cx="50" cy="33" rx="14" ry="8" fill="#5fae4b"/><ellipse cx="50" cy="33" rx="9" ry="5" fill="#cdebb0"/>'),
+  egg:rice+'<path d="M12 46q4-20 38-20t38 20q-6 8-38 8t-38-8z" fill="#ffce3d"/><path d="M43 26h14v46q-7 2-14 0z" fill="#1f4a31"/>',
+  salmon:rice+'<path d="M8 48q6-24 42-24t42 24q-8 9-42 9T8 48z" fill="#ff8a5c"/><path d="M26 30l-6 22M42 26l-5 29M59 26l-4 30M75 31l-4 23" stroke="#ffd2bd" stroke-width="4" stroke-linecap="round"/>',
+  rainbow:`<path d="M12 40v18q0 16 38 16t38-16V40z" fill="#fffaf0"/><path d="M12 42q2-20 20-22v24q-14 4-20-2z" fill="#ff8a5c"/><path d="M32 20q8-3 18-3v29q-12 0-18-2z" fill="#7cc35a"/><path d="M50 17q10 0 18 3v24q-8 2-18 2z" fill="#ffce3d"/><path d="M68 20q18 4 20 22-6 6-20 2z" fill="#e2507a"/><path d="M12 56q38 14 76 0" stroke="#1f4a31" stroke-width="5" fill="none"/>`};
+const food=id=>`<svg class="food" viewBox="0 0 100 84" aria-hidden="true">${PIC[id]}</svg>`;
+const NAME={bear:'Bear',cat:'Cat',frog:'Frog',bunny:'Bunny',penguin:'Penguin'};
+// ---------- The game ----------
+let M=bank.fresh();try{M={...M,...JSON.parse(localStorage.getItem('haineshub-money')||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem('haineshub-money',JSON.stringify(M))}catch(e){}};
+let live=false,ui,lv=1,S=null,deck=null,run=false,last=0,clock=0;
+const panel=h=>{$('#panel').innerHTML=h};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.ceil(s)%60).padStart(2,'0')}`;
+const pause=t=>{run=false;$('#stop').hidden=!t;$('#stop').textContent=t||'';counter()};
+const phone=()=>matchMedia('(max-width:900px)').matches;
+const show=el=>{if(phone())$(el).scrollIntoView({behavior:'smooth',block:'start'})};
+function hud(){$('#time').textContent=mmss(Math.ceil(S.left));$('#fill').style.width=Math.min(100,S.earned/S.day.goal*100)+'%';$('#sum').textContent=`$${S.earned} of $${S.day.goal}`}
+function seats(){S.seats.forEach((s,i)=>{const el=$('#seats').children[i],g=s.guest,low=g&&g.left<S.day.patience/3,k=g?`${g.key}|${low}|${g.order.map(o=>+o.done)}`:'';
+  if(el.dataset.k!==k){const same=g&&el.dataset.k.startsWith(g.key+'|');el.dataset.k=k;const at=el.querySelector('.in');
+    at.innerHTML=g?`<div class="bub" role="img" aria-label="${NAME[g.who]} wants ${g.order.filter(o=>!o.done).map(o=>FOODS.find(f=>f.id===o.id).name).join(', ')}">${g.order.map(o=>`<span class="${o.done?'ok':''}">${food(o.id)}</span>`).join('')}</div><svg class="guest" ${same?'style="animation:none"':''} viewBox="0 0 150 170" aria-hidden="true">${FACE[g.who](low?'low':'')}</svg><div class="pat ${low?'low':''}"><i></i></div>`:''}
+  if(g)el.querySelector('.pat i').style.width=Math.max(0,g.left/S.day.patience*100)+'%'})}
+function counter(){if(!S)return;S.foods.forEach((f,i)=>{const b=$('#counter').children[i+1],k=`${f.open}|${f.stock}|${f.level}|${run}`;if(b.dataset.k===k)return;b.dataset.k=k;
+  b.disabled=!run||!f.open;b.className=f.open&&f.stock?'':'none';b.innerHTML=`${food(f.id)}<span>${f.name}</span><small>${!f.open?'Locked':f.stock?`${f.stock} left`:'Empty!'}</small>`})}
+function pop(i,text,sad){const d=document.createElement('div');d.className='pay'+(sad?' sad':'');d.textContent=text;$('#seats').children[i].append(d);setTimeout(()=>d.remove(),1300)}
+function start(n){const back=!$('#town').hidden&&live&&n===lv;if(n===4){pause('Paused');clearInterval(clock);money();scrollTo(0,0);return}
+  $('#town').hidden=true;$('#panel').classList.remove('first');$('#board').hidden=false;if(back){$('#chef').innerHTML=chef(M.skin);return go()}
+  clearInterval(clock);live=false;lv=n;S=cafe.open(n);run=false;
+  $('#seats').style.setProperty('--n',S.seats.length);$('#seats').innerHTML=S.seats.map(()=>'<div class="seat" data-k=""><div class="in" style="display:contents"></div></div>').join('');
+  $('#counter').innerHTML=`<div id="chef">${chef(M.skin)}</div>`+S.foods.map(f=>`<button data-id="${f.id}"></button>`).join('');hud();seats();pause('Closed');choose()}
+$('#counter').onclick=e=>{const b=e.target.closest('button');if(!b||!run)return;const f=S.foods.find(x=>x.id===b.dataset.id);
+  if(!f.stock){HUB.sound.no();return quiz(f.id)}
+  const r=cafe.serve(S,f.id);if(!r){HUB.sound.no();return say(`Nobody is waiting for ${f.name.toLowerCase()} right now.`)}
+  r.full?HUB.sound.yes():HUB.sound.tap();pop(r.seat,`+$${r.pay+r.tip}${r.tip?' with tip!':''}`);hud();seats();counter();kitchen();
+  if(S.earned>=S.day.goal)end()};
+const say=t=>{const m=$('#msg');if(m)m.textContent=t};
+function choose(){panel(`<h2>What do you want to learn about?</h2><p>Animals are lining up! Tap a food to serve it. When a shelf runs low, answer a question to make more.</p>${HUB.subjects(TOPICS)}<p class="note"><b>${S.day.name} goal:</b> earn $${S.day.goal} before the clock runs out. Spending coins never lowers your score. The cafe pauses during questions.</p>`);
+  HUB.onSubject(TOPICS,t=>{deck=dealer(t);go()})}
+function go(){live=true;kitchen(true);run=true;pause(null);run=true;counter();last=performance.now();clearInterval(clock);clock=setInterval(loop,100);show('#board')}
+function loop(){const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(!run||document.hidden||document.querySelector('dialog[open]'))return;
+  const before=S.seats.map(s=>s.guest);cafe.tick(S,dt).forEach(g=>{pop(before.indexOf(g),`${NAME[g.who]} left`,true)});hud();seats();if(S.left<=0)end()}
+let sig='';
+function kitchen(force){const k=S.foods.map(f=>[f.open,f.stock,f.level,S.coins>=cafe.cost(f)]).join();
+  if(!force&&k===sig&&$('.bank')){$('.bank').textContent=`$${S.coins} to spend`;return}sig=k;
+  const focus=document.activeElement?.dataset?.k2;
+  panel(`<h2>Kitchen</h2><p class="bank">$${S.coins} to spend</p>${S.foods.map(f=>{const c=cafe.cost(f),max=f.open&&f.level>=TOP;return `<div class="line">${food(f.id)}<div><b>${f.name}</b><span class="note">${f.open?`Level ${f.level}. Sells for $${cafe.price(f)}. ${f.stock} left.`:`Sells for $${cafe.price(f)}.`}</span></div><div class="row">${f.open?`<button class="re ${f.stock<2?'need':''}" data-k2="r${f.id}" data-r="${f.id}" ${f.stock>=SHELF?'disabled':''}>${f.stock>=SHELF?'Shelf full':`Make ${Math.min(cafe.batch(f),SHELF-f.stock)} more`}</button>`:''}${max?'<button disabled>Top level</button>':`<button data-k2="b${f.id}" data-b="${f.id}" ${S.coins<c?'disabled':''}>${f.open?'Upgrade':'Unlock'} for $${c}</button>`}</div></div>`}).join('')}<p class="note" id="msg" role="status">Upgrades raise the price and make bigger batches.</p>`);
+  if(focus)document.querySelector(`[data-k2="${focus}"]`)?.focus({preventScroll:true})}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!run)return;
+  if(b.dataset.r)quiz(b.dataset.r);else if(b.dataset.b&&cafe.buy(S,b.dataset.b)){HUB.sound.yes();counter();kitchen(true)}});
+function quiz(id){const f=S.foods.find(x=>x.id===id),q=deck.next(),o=shuffle([q.right,...q.wrong]);pause('Cooking break! Customers will wait.');let done=false;
+  panel(`<p class="note">Answer to make ${Math.min(cafe.batch(f),SHELF-f.stock)} more: ${f.name.toLowerCase()}</p><h2>${esc(q.q)}</h2><div class="opts">${o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div id="fb"></div>`);show('#panel');
+  $('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const ok=o[+b.dataset.i]===q.right;
+    document.querySelectorAll('.opts button').forEach((x,i)=>{x.disabled=true;if(o[i]===q.right){x.classList.add('yes');x.textContent+='  ✓'}});
+    if(ok){const n=cafe.restock(S,id),up=deck.right();HUB.sound.yes();$('#fb').innerHTML=`<h3>You made ${n} more!</h3>${up?'<p>You’re on a roll! The questions are getting trickier.</p>':''}`}
+    else{b.classList.add('no');b.textContent+='  ✗';deck.missed(q);HUB.sound.no();$('#fb').innerHTML=`<div class="ask"><h3>Not quite</h3><p>The answer is <b>${esc(q.right)}</b>. ${esc(q.why)}</p><p class="note">Take your time. This one will come back when you’re ready.</p></div>`}
+    counter();$('#fb').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px">${ok&&f.stock>=SHELF?'':`<button id="more">${ok?'Make more':'Try another question'}</button>`}<button class="go" id="back">Back to customers</button></div>`);
+    if($('#more'))$('#more').onclick=()=>quiz(id);$('#back').onclick=e=>{e.stopPropagation();go()};$(ok?'#back':'#more').focus({preventScroll:true});if(phone())$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function end(){clearInterval(clock);live=false;const grew=bank.day(M,S.earned);keep();const won=S.earned>=S.day.goal;pause(won?'What a day!':'Closing time');
+  panel(`${won?ui.win(lv):''}<h2>${won?'Goal reached!':'So close!'}</h2><p>You earned <b>$${S.earned}</b> and made ${S.served} customers happy.${won?'':` The goal was $${S.day.goal}.`}</p><p>${S.lost?`${S.lost} got tired of waiting. ${won?'':'Try filling your shelves before the rush.'}`:'Nobody left hungry!'}</p><div class="story"><h3>$${S.earned} goes in your wallet</h3><p>You have $${M.cash}.${grew?` Your savings grew by $${grew}.`:''} Stock prices moved too.</p><button id="mny">Go to My money</button></div><button class="go" id="again">${won?'Play again':'Try again'}</button>${lv<3?`<button id="nx">Go to the ${DAYS[lv].name.toLowerCase()}</button>`:''}`);
+  $('#mny').onclick=()=>ui.go(4);$('#again').onclick=()=>ui.go(lv);if(lv<3)$('#nx').onclick=()=>ui.go(lv+1);show('#panel')}
+// ---------- My money: savings, stocks and chefs ----------
+let news='';
+const chart=(h,c)=>{const a=Math.min(...h),b=Math.max(...h),y=v=>48-(b===a?.5:(v-a)/(b-a))*40,x=i=>h.length<2?65:6+i*118/(h.length-1);return `<svg viewBox="0 0 130 56" role="img" aria-label="Prices so far: ${h.join(', ')} dollars"><path d="M${h.map((v,i)=>x(i)+' '+y(v)).join('L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(h.length-1)}" cy="${y(h[h.length-1])}" r="5.5" fill="${c}"/></svg>`};
+function money(){const f=document.activeElement?.dataset?.a;$('#board').hidden=true;$('#town').hidden=false;$('#panel').classList.add('first');const today=new Date(),now=seasonOf(today),basic=SKINS.filter(s=>!s.season&&s.kind!=='Secret'),dragon=M.skins.includes('dragon'),special=SKINS.filter(s=>s.season===now),has=s=>M.skins.includes(s.id),all=basic.every(has),done=special.every(has),worth=COMPANIES.reduce((s,c)=>s+M.own[c.id]*bank.price(M,c.id),0);
+  panel(`<h2>My money</h2><p class="big" style="font-size:34px;font-weight:600">$${M.cash} in your wallet</p><div class="ask"><h3>Savings: $${M.saved}</h3><p>Safe and slow. It grows by about $5 for every $100, each cafe day. It never goes down.</p><div class="row"><button data-a="s10" ${M.cash?'':'disabled'}>Save $10</button><button data-a="s1e9" ${M.cash?'':'disabled'}>Save it all</button><button data-a="s-10" ${M.saved?'':'disabled'}>Take out $10</button><button data-a="s-1e9" ${M.saved?'':'disabled'}>Take it all out</button></div></div><p><b>Everything together:</b> $${M.cash+M.saved+worth}</p><p class="note">Wallet, savings and stocks added up. This is all pretend money. You earn it by playing, and nothing here can be bought with real money.</p><button class="go" data-a="play">${live?'Back to my cafe':'Go earn more'}</button>`);
+  $('#town').innerHTML=`<section><h2>Stock market</h2><p>A stock is a tiny piece of a company. If its price goes up, your piece is worth more. If it goes down, you can lose money. Prices move after each cafe day.</p>${COMPANIES.map(c=>{const h=M.hist[c.id],p=bank.price(M,c.id),d=h.length>1?p-h[h.length-2]:0,n=M.own[c.id];return `<div class="co"><div><b>${c.name}: $${p}</b><span class="note">${c.about}. ${d?`${d>0?'▲ Up':'▼ Down'} $${Math.abs(d)} last time.`:'No change yet.'}${n?` You own ${n}. You paid $${M.spent[c.id]}, now worth $${n*p}.`:''}</span></div>${chart(h,c.color)}<div class="row"><button data-a="b${c.id}" ${M.cash<p?'disabled':''}>Buy 1 for $${p}</button><button data-a="x${c.id}" ${n?'':'disabled'}>Sell 1 for $${p}</button></div></div>`}).join('')}</section>
+  <section><div class="season ${now}"><h2>${now} pack</h2><p>Only here until ${lastDay(today).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. Missed it? The same chefs come back every ${now.toLowerCase()}.</p><div class="duo">${special.map(s=>`<div>${chef(s.id)}<b>${s.name}</b><small>${has(s)?'You have it!':s.kind}</small></div>`).join('')}</div><p>Out of 100 packs, about ${SEASON_ODDS.Rare} have a rare chef, ${SEASON_ODDS.Epic} have the epic and ${SEASON_ODDS.Mythic} have the mythic. A repeat gives $${BACK} back.</p><button class="go" data-a="qack" ${M.cash<SEASON_PACK||done?'disabled':''}>${done?`You have both ${now.toLowerCase()} chefs!`:`Open a ${now.toLowerCase()} pack for $${SEASON_PACK}`}</button></div></section>
+  <section><h2>Mystery Box</h2><div class="got" style="justify-content:space-around;text-align:center"><div>${chef('dragon')}<b>Golden Dragon</b><br>1 in 100</div><span class="big">or</span><div>${FRY}<b>An air fryer</b><br>99 in 100</div></div><p>There are only two things in this box. You will <b>almost always</b> get an air fryer.</p><button class="go" data-a="mbox" ${M.cash<BOX||dragon?'disabled':''}>${dragon?'You got the dragon!':`Open the box for $${BOX}`}</button><p class="note" role="status" id="fryers">${M.fryers?`You own ${M.fryers} air fryer${M.fryers>1?'s':''}. You need zero air fryers.`:'You own no air fryers. Yet.'}</p>${M.fryers?`<button data-a="fsell">Sell ${M.fryers>1?'them all':'it'} for $${M.fryers*FRYER}</button>`:''}</section>
+  <section><h2>Chefs</h2><div id="news" role="status">${news}</div><p><b>Chef pack, $${PACK}:</b> one surprise chef. Out of 100 packs, about ${ODDS.Common} are common, ${ODDS.Rare} rare and ${ODDS.Legendary} legendary. If you already have that chef, you get $${BACK} back.</p><button class="go" data-a="pack" ${M.cash<PACK||all?'disabled':''}>${all?'You have every chef!':`Open a pack for $${PACK}`}</button><p class="note">Want a certain one? Tap it below. It costs more, but there’s no luck involved.</p><div class="skins">${SKINS.filter(s=>!s.season||s.season===now||has(s)).map(s=>{const o=M.skins.includes(s.id),on=M.skin===s.id;return `<button data-a="c${s.id}" class="${o?'':'off'}" aria-pressed="${on}" ${!o&&M.cash<EXACT[s.kind]?'disabled':''}>${chef(s.id)}<span>${s.name}</span><small>${on?'Playing as':o?'Tap to use':`${s.kind}, $${EXACT[s.kind]}`}</small></button>`}).join('')}</div></section>`;
+  if(f)document.querySelector(`[data-a="${f}"]`)?.focus({preventScroll:true})}
+document.querySelector('main').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const r=a.slice(1);
+  if(a==='play')return ui.go(lv);
+  if(a==='pack'||a==='qack'){const g=bank.pack(M,a==='qack'?seasonOf(new Date()):null);if(g){news=`<div class="got">${chef(g.id)}<div><h3>${g.name}!</h3><p>${g.kind}. ${g.repeat?`You already have this one, so $${BACK} came back.`:'Tap it below to play as it.'}</p></div></div>`;g.repeat?HUB.sound.tap():HUB.sound.win()}}
+  else if(a==='mbox'){const g=bank.box(M);if(g==='dragon'){news=`<div class="got">${chef('dragon')}<div><h3>GOLDEN DRAGON!</h3><p>You actually got it! Tap it below to play as it.</p></div></div>`;HUB.sound.win()}else HUB.sound.no()}
+  else if(a==='fsell'){bank.sellFryers(M);HUB.sound.yes()}
+  else{HUB.sound.tap();if(a[0]==='s')bank.save(M,+r);if(a[0]==='b')bank.buy(M,r);if(a[0]==='x')bank.sell(M,r);if(a[0]==='c'){if(M.skins.includes(r)||bank.choose(M,r))M.skin=r}}
+  keep();money();if(a==='pack'||a==='qack'||(a==='mbox'&&M.skins.includes('dragon')))$('#news').scrollIntoView({behavior:'smooth',block:'nearest'})});
+const ASKPIC=`<svg viewBox="0 0 100 92" aria-hidden="true"><rect x="8" y="8" width="84" height="60" rx="16" fill="#38b29b"/><path d="M30 66l-4 20 22-20z" fill="#38b29b"/><path d="M38 30q2-12 13-12 12 0 12 11 0 7-8 10-4 2-4 7" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="51" cy="57" r="4.5" fill="#fff"/></svg>`,COIN='<svg viewBox="0 0 100 92" aria-hidden="true"><circle cx="50" cy="46" r="38" fill="#ffd257" stroke="#b97a10" stroke-width="6"/><path d="M62 32q-4-8-13-8-12 0-12 10 0 8 13 11 14 3 14 13 0 11-14 11-11 0-15-9M50 16v60" stroke="#8c5211" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+const HOW=[[FACE.bear&&`<svg viewBox="0 0 150 170" aria-hidden="true">${FACE.bear('')}</svg>`,'Look at the bubble','It shows the sushi each customer wants.'],
+  [food('egg'),'Tap that food on the counter','Each tap serves one piece. Hurry before their green bar runs out!'],
+  [ASKPIC,'Make more by answering','Running low? Press the “Make more” button and answer a question. The cafe pauses, so take your time.'],
+  [food('rainbow'),'Spend your coins','Unlock new foods and upgrade them in the Kitchen. Better food earns more.'],
+  [COIN,'Reach the goal','Fill the yellow bar at the top before the clock runs out. Then visit My money to save, buy stocks or get new chefs.']];
+ui=HUB.page({how:HOW,open:{'#money':4},id:'sushi-cafe',levels:[...DAYS.map(d=>d.name),'My money'],start,teacher:`<p>Customers order sushi. Children serve them, and answer questions to restock. Coins unlock and upgrade foods. Each level needs a total amount earned before the clock runs out.</p><h3>How it stays fair</h3><ul><li>The cafe pauses during questions, so there is no rush to answer.</li><li>A wrong answer costs nothing, shows the reason, and comes back later.</li><li>The questions fit the player: 4 right in a row makes them a little harder, and 2 wrong out of 3 makes them easier until the child is ready to climb again. There are 5 levels. The game says when questions get harder, but never announces when they get easier. Levels are remembered for each subject on this device, and “Start fresh” on the home page clears them.</li><li>There is no way to bother other players.</li></ul><h3>My money</h3><p>Coins are pretend and can’t be bought. Savings always grow a little. Three made-up companies show low, medium and high risk. Prices move by chance. Chef packs show their odds, and any chef can also be bought directly, so children can compare luck with certainty. Ask: “How many packs might it take to get a legendary chef?” The Mystery Box is a joke with a point: a 1 in 100 chance nearly always loses. Seasonal chefs return every year, so nobody misses out for good. “Would you still want it if it weren’t limited?” is a good question too.</p><h3>Topics</h3><p>${TOPICS.map(t=>t.name).join(', ')}. These are shared with Maki’s Big Catch.</p>`});
+}
+</script></body></html>

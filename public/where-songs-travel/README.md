@@ -17,7 +17,7 @@ Plan about 40 minutes, or two sessions: levels 1 and 2, then level 3 and free pl
 
 | Level | Follow | Main idea |
 |---|---|---|
-| 1. Follow the song | Reed's Frog Song | Songs move with people. Rivers slow them; bridges and roads help. |
+| 1. Follow the song | Reed's Frog Song | Songs move with people. Rivers slow them; bridges and roads help. Fill the left side to unlock mountain passes early. |
 | 2. Food over the mountain | Hollow's honey cake | An open pass isn't enough if neighbors have little in common. |
 | 3. Special delivery | Reed's Zigzag pattern, to Skylark | A long route is only as good as its slowest step. |
 | Free play | Anything | Open-ended building. No predictions or reflections. |
@@ -131,7 +131,12 @@ The history stories were checked against web sources, mostly museums, universiti
 
 ## Release notes
 
-All versions are from December 22, 2026. Versions 1 to 3 came before this repo, so git history starts at version 3.
+Versions 1 to 3 are from December 22, 2026. Versions 1 to 3 came before this repo, so git history starts at version 3.
+
+### Version 4: unlock the mountains (December 23, 2026)
+- **Level 1 has something to earn.** Getting the song to all six villages on the left side unlocks mountain passes early, with 2 coins to build one. *Why: a playtester wanted a power to work toward. Before, passes simply appeared on turn 4.*
+- **Turn 4 still opens passes for everyone**, so nobody misses the mountains. Levels 2 and 3 start with passes open, as before.
+- In simulated games, building the Pebble to Reed bridge first finishes the left side by turn 2 about 9 times in 10, and about twice as many villages across the mountains learn the song.
 
 ### Version 3: goal bar, textures, music
 - **Goal bar** pinned to the top. *Why: a player forgot which pattern was meant to reach Skylark.*

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gem Dig</title>
+<meta name="claude:search" content="A gem mining quiz game for 3rd graders. Pick a subject, answer questions to earn pickaxe swings and dynamite, and tunnel down through a colorful rock wall to find gems. Includes a rock book with a fact for each of 12 finds and three mines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../../hub.css">
+<style>
+#board{border-radius:24px;overflow:hidden;position:relative;background:#24160f}
+#hud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#1b100a;color:#fff;padding:10px 16px;font:600 20px/1.1 Fredoka,Nunito,sans-serif}
+#hud .t{background:#ffffff26;height:18px;border-radius:9px;overflow:hidden}#hud .t i{display:block;height:100%;background:var(--coin);transition:width .4s}
+#sky{display:block;width:100%;height:auto}
+#wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:3px}
+#wall button{aspect-ratio:1.12;min-height:0;padding:0;border-radius:9px;position:relative;opacity:1;overflow:hidden;touch-action:manipulation;cursor:default}
+#wall svg{display:block;width:100%;height:100%}
+#wall .l0{background:#c98d55}#wall .l1{background:#8d7466}#wall .l2{background:#53506b}
+#wall .dug{background:#1a0f0a}#wall .dug svg{opacity:.55}
+#wall .can{cursor:pointer;box-shadow:inset 0 0 0 4px var(--coin)}#wall .can:hover{filter:brightness(1.12)}
+#wall .new svg{opacity:1;animation:found .5s ease-out}@keyframes found{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.2)}}
+#wall.boom .can{box-shadow:inset 0 0 0 4px #ff6b4a}
+.opts{display:grid;gap:8px}.opts button{text-align:left;font-size:19px;min-height:54px;border:3px solid transparent;color:var(--ink);opacity:1}.opts .yes{background:#bfe8c8;color:#0e3a1d;border-color:#2a8a4a}.opts .no{background:#ffd9cf;color:#5a1608;border-color:#c93b1e}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:16px;padding:8px 13px}
+.found{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:var(--tint);border-radius:18px;padding:12px}.found svg,.book svg{display:block;width:100%}
+.picks{font:600 30px/1.1 Fredoka,sans-serif}.boomb{background:#c93b1e;color:#fff}.boomb[aria-pressed=true]{outline:4px solid var(--coin)}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.book div{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center;background:var(--tint);border-radius:16px;padding:10px;font-size:16px;line-height:1.3}.book .off svg{filter:brightness(0);opacity:.25}.book b{display:block;font:600 18px/1.2 Fredoka,sans-serif}
+@media(max-width:600px){#hud{font-size:16px;gap:8px;padding:10px 12px}}
+</style></head><body>
+<header></header>
+<main class="game"><section id="board" aria-label="The mine"><div id="hud"><span id="ask"></span><div class="t"><i id="fill"></i></div><span id="sum" role="status"></span></div>
+<svg id="sky" viewBox="0 0 700 110" aria-hidden="true"><path d="M0 0h700v110H0z" fill="#8fd0e6"/><circle cx="610" cy="34" r="20" fill="#fff3c4"/><path d="M0 110l90-70 60 34 80-60 110 96zM420 110l80-58 60 30 60-44 80 72z" fill="#d9825a"/><path d="M230 14l-28 21 14 9 16-8 14 10 9-9z" fill="#f3b48f"/><path d="M0 98q180-14 350-4t350-2v18H0z" fill="#7fbf55"/>
+<g transform="translate(338 34)"><path d="M8 64q-6-30 18-30t20 30z" fill="#3f7fb0"/><ellipse cx="27" cy="24" rx="21" ry="18" fill="#9a7b66"/><ellipse cx="27" cy="30" rx="11" ry="8" fill="#e8d3bd"/><circle cx="19" cy="22" r="3" fill="#1b1512"/><circle cx="35" cy="22" r="3" fill="#1b1512"/><ellipse cx="27" cy="27" rx="4" ry="3" fill="#e07a8c"/><path d="M4 14q3-18 23-18t23 18z" fill="#ffc62e"/><path d="M1 12h52v6H1z" fill="#e79a1c"/><circle cx="27" cy="4" r="6" fill="#fff"/><path d="M52 66L78 18" stroke="#8c5727" stroke-width="6" stroke-linecap="round"/><path d="M58 10q24-2 38 22" stroke="#b9c6cf" stroke-width="8" fill="none" stroke-linecap="round"/></g></svg>
+<div id="wall"></div></section><section id="panel" aria-label="Questions"></section></main>
+<script src="../../hub.js"></script><script src="../sushi-catch/topics.js"></script><script src="mine.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- Pictures ----------
+const lump=(a,b,x='')=>`<path d="M20 66L14 42l18-22 32-4 22 18 2 26-20 18H34z" fill="${a}"/><path d="M14 42l18-22 32-4-14 22z" fill="#fff" opacity=".28"/><path d="M20 66l30-28 38 22-20 18H34z" fill="${b}" opacity=".55"/>${x}`;
+const gem=(a,b,c)=>`<path d="M28 20h44l18 22-40 40-40-40z" fill="${a}"/><path d="M28 20l-18 22h22zM72 20l18 22H68z" fill="${b}"/><path d="M32 42h36L50 82z" fill="${c}"/><path d="M28 20l4 22 18-22 18 22 4-22z" fill="#fff" opacity=".4"/>`;
+const crystals=(a,b,c)=>`<path d="M50 8l14 20v50H36V28z" fill="${a}"/><path d="M50 8v70H36V28z" fill="${b}"/><path d="M22 34l12 14 4 30H16l-4-28z" fill="${c}"/><path d="M78 30l10 18-6 30H62l4-32z" fill="${b}"/><path d="M10 74h80l-8 12H18z" fill="#7a6a60"/>`;
+const PIC={
+ sandstone:lump('#e0a468','#b87440','<path d="M20 48q30-12 66-4M20 60q30-10 66-2" stroke="#a4622f" stroke-width="4" fill="none"/>'),
+ limestone:lump('#e6dfcc','#b5aa8f','<path d="M42 62q-8-20 12-24 18 0 16 14-4 12-14 8-6-6 2-10" stroke="#8c8064" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+ quartz:crystals('#ffffff','#d5e6ee','#e8f3f7'),
+ geode:'<ellipse cx="50" cy="50" rx="42" ry="36" fill="#8a7868"/><ellipse cx="50" cy="50" rx="33" ry="27" fill="#f0e9dd"/><ellipse cx="50" cy="50" rx="27" ry="21" fill="#7fc4dc"/><path d="M26 50l12-8 2-12 12 8 14-6 2 14 10 6-12 6-4 12-12-6-12 6-2-12z" fill="#2f6f9a"/>',
+ granite:lump('#d8c4bd','#9d8a86','<g fill="#4a4140"><circle cx="34" cy="40" r="4"/><circle cx="56" cy="32" r="3"/><circle cx="48" cy="54" r="4"/><circle cx="70" cy="50" r="4"/><circle cx="36" cy="66" r="3"/></g><g fill="#fff"><circle cx="44" cy="44" r="3"/><circle cx="62" cy="62" r="4"/><circle cx="26" cy="52" r="3"/></g>'),
+ copper:lump('#e58a4e','#a34e22','<path d="M30 34l10 8-4 12M60 26l4 14 12 4" stroke="#4fae9a" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+ amethyst:crystals('#c79af0','#8a4fd0','#a873e2'),
+ obsidian:lump('#3b3a48','#14131c','<path d="M34 30l14 10M58 24l8 22" stroke="#b9c4e6" stroke-width="4" stroke-linecap="round"/>'),
+ topaz:gem('#f5b13a','#ffd98a','#d98514'),emerald:gem('#2fae66','#8fe0b0','#15804a'),diamond:gem('#cfeefa','#ffffff','#9ad3ea'),redberyl:gem('#e0284f','#ff94a8','#a80f34')};
+const pic=id=>`<svg viewBox="0 0 100 92" aria-hidden="true">${PIC[id]}</svg>`;
+const LAYER=['soft rock','hard rock','very hard rock'];
+const face=(c,i)=>{const a=(i*37)%60,s=mine.shiny(c.find),hurt=c.layer+1-c.left;return `<svg viewBox="0 0 100 90" aria-hidden="true"><g fill="#000" opacity=".13"><ellipse cx="${20+a}" cy="26" rx="13" ry="8"/><ellipse cx="${80-a}" cy="66" rx="16" ry="8"/></g><g fill="#fff" opacity=".14"><ellipse cx="${70-a/2}" cy="20" rx="10" ry="4"/><ellipse cx="${24+a/2}" cy="58" rx="12" ry="5"/></g>${s?'<path d="M50 24l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#fff6c8"/><path d="M74 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff6c8"/>':''}${hurt?`<path d="M50 6l-8 24 14 12-10 20 6 22${hurt>1?'M8 30l22 8 4 18M94 40l-24 6-6 20':''}" stroke="#150b06" stroke-width="5" fill="none" stroke-linejoin="round"/>`:''}</svg>`};
+// ---------- The game ----------
+let ui,lv=1,S=null,deck=null,boom=false,fresh=[];
+let book=[];try{book=JSON.parse(localStorage.getItem('haineshub-rocks')||'[]')}catch(e){}
+const panel=h=>{$('#panel').innerHTML=h},phone=()=>matchMedia('(max-width:900px)').matches;
+const show=el=>{if(phone())$(el).scrollIntoView({behavior:'smooth',block:'start'})};
+function wall(){const f=document.activeElement?.dataset?.i,on=S.swings||(boom&&S.bombs);$('#wall').className=boom?'boom':'';
+  $('#wall').innerHTML=S.cells.map((c,i)=>{const can=on&&mine.can(S,i),r=Math.floor(i/WIDE)+1,k=i%WIDE+1;return `<button data-i="${i}" ${can?'':'disabled'} class="l${c.layer} ${c.dug?'dug':''} ${can?'can':''} ${fresh.includes(i)?'new':''}" aria-label="Row ${r}, spot ${k}: ${c.dug?`dug, ${c.find.name}`:`${LAYER[c.layer]}, ${c.left} swing${c.left>1?'s':''} left${mine.shiny(c.find)?', sparkling':''}`}">${c.dug?pic(c.find.id):face(c,i)}</button>`}).join('');
+  if(f)$(`#wall [data-i="${f}"]:not(:disabled)`)?.focus({preventScroll:true});
+  $('#ask').textContent=`Question ${Math.min(S.asked+(S.swings||S.bombs?0:1),S.mine.asks)||1} of ${S.mine.asks}`;$('#fill').style.width=Math.min(100,S.worth/S.mine.goal*100)+'%';$('#sum').textContent=`${S.worth} of ${S.mine.goal}`}
+function start(n){if(n===4){$('#board').hidden=true;$('main').style.gridTemplateColumns='minmax(0,1fr)';
+    return panel(`<h2>Rock book</h2><p>You have found ${book.length} of ${FINDS.length}. The deeper you dig, the rarer they get. In real life, you wouldn’t find all of these in one place.</p><div class="book">${FINDS.map(f=>{const o=book.includes(f.id);return `<div class="${o?'':'off'}">${pic(f.id)}<span><b>${o?f.name:'Not found yet'}</b>${o?f.fact:`Hint: look in ${LAYER[f.layer]}.`}</span></div>`}).join('')}</div>`)}
+  $('#board').hidden=false;$('main').style.gridTemplateColumns='';lv=n;S=mine.open(n);boom=false;fresh=[];wall();
+  panel(`<h2>What do you want to learn about?</h2>${HUB.subjects(TOPICS)}<p>Right answers give you <b>3 swings</b> of your pickaxe. Three right in a row gives you <b>dynamite</b>.</p><p class="note"><b>${S.mine.name} goal:</b> ${S.mine.goal} points in ${S.mine.asks} questions. Deep rocks are harder to break but worth more. Sparkles mean something good is inside. There is no clock.</p>`);
+  HUB.onSubject(TOPICS,t=>{deck=dealer(t);ask()})}
+function ask(){const s=S,q=deck.next(),o=shuffle([q.right,...q.wrong]);let done=false;fresh=[];
+  panel(`<p class="note">${s.streak%3?`${s.streak%3} in a row. ${3-s.streak%3} more for dynamite.`:'Answer to earn swings.'}</p><h2>${esc(q.q)}</h2><div class="opts">${o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')}</div><div id="fb"></div>`);wall();show('#panel');
+  $('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const ok=o[+b.dataset.i]===q.right,bomb=mine.answer(s,ok);
+    document.querySelectorAll('.opts button').forEach((x,i)=>{x.disabled=true;if(o[i]===q.right){x.classList.add('yes');x.textContent+='  ✓'}});
+    if(ok){const up=deck.right();bomb?HUB.sound.win():HUB.sound.yes();$('#fb').innerHTML=`<h3 style="margin-bottom:12px">${bomb?'3 swings and a stick of dynamite!':'You earned 3 swings!'}</h3>${up?'<p style="margin-bottom:12px">You’re on a roll! The questions are getting trickier.</p>':''}`}
+    else{b.classList.add('no');b.textContent+='  ✗';deck.missed(q);HUB.sound.no();$('#fb').innerHTML=`<div class="ask" style="margin-bottom:12px"><h3>Not quite</h3><p>The answer is <b>${esc(q.right)}</b>. ${esc(q.why)}</p><p class="note">You still get 1 swing. This question may come back when you’re ready.</p></div>`}
+    $('#fb').insertAdjacentHTML('beforeend','<button class="go" id="dig">Dig!</button>');$('#dig').onclick=()=>{dig();show('#board')};$('#dig').focus({preventScroll:true});if(phone())$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function dig(got){const s=S,last=s.asked>=s.mine.asks,stuck=!s.cells.some((c,i)=>mine.can(s,i)),done=stuck||(!s.swings&&!(s.bombs&&last));if(!s.bombs)boom=false;
+  const best=got&&[...got].sort((a,b)=>b.worth-a.worth)[0],isNew=best&&best.isNew;
+  panel(`<p class="picks">${s.swings} swing${s.swings===1?'':'s'} left</p>${best?`<div class="found">${pic(best.id)}<div><h3>${best.name}: ${best.worth} point${best.worth>1?'s':''}</h3>${got.length>1?`<p>Plus ${got.length-1} more from the blast.</p>`:''}<p>${best.fact}</p>${isNew?'<p><b>New in your rock book!</b></p>':''}</div></div>`:`<p>${s.swings?'Tap any rock with a yellow edge. You can only dig next to your tunnel.':''}</p>`}${s.bombs&&!stuck?`<button class="boomb" id="bomb" aria-pressed="${boom}">${boom?'Now tap a rock to blast!':`Use dynamite (${s.bombs})`}</button><p class="note">Dynamite breaks a rock and everything touching it. You can save it for later.</p>`:''}${done||(last&&!s.swings)?`<button class="go" id="next">${last||stuck?'See my haul':'Next question'}</button>`:''}`);
+  wall();if($('#bomb'))$('#bomb').onclick=()=>{boom=!boom;HUB.sound.tap();dig()};
+  if($('#next')){$('#next').onclick=()=>last||stuck?end():ask();if(phone()&&got)setTimeout(()=>$('#panel').scrollIntoView({behavior:'smooth',block:'nearest'}),500)}}
+$('#wall').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,was=S.cells.map(c=>c.dug),got=boom?mine.blast(S,i):mine.swing(S,i);if(!got)return;
+  if(boom)boom=false;fresh=S.cells.map((c,j)=>c.dug&&!was[j]?j:-1).filter(j=>j>=0);
+  if(got.length){const out=got.map(f=>({...f,isNew:!book.includes(f.id)}));out.forEach(f=>{if(!book.includes(f.id))book.push(f.id)});try{localStorage.setItem('haineshub-rocks',JSON.stringify(book))}catch(e){}
+    out.some(f=>f.worth>=20)?HUB.sound.win():out.some(mine.shiny)?HUB.sound.yes():HUB.sound.tap();dig(out)}else{HUB.sound.tap();dig()}};
+function end(){const s=S,won=s.worth>=s.mine.goal,top=[...s.haul].sort((a,b)=>b.worth-a.worth).slice(0,3);s.swings=0;s.bombs=0;s.asked=s.mine.asks;wall();
+  panel(`${won?ui.win(lv):''}<h2>${won?'What a haul!':'So close!'}</h2><p>You dug up <b>${s.worth} points</b> of rocks and gems. The goal was ${s.mine.goal}.${won?'':' Try following the sparkles down to the hard rock.'}</p><h3>Your best finds</h3>${top.map(f=>`<div class="found">${pic(f.id)}<h3>${f.name}: ${f.worth}</h3></div>`).join('')}<button class="go" id="again">Dig again</button><div class="row">${lv<3?`<button id="nx">Go to the ${MINES[lv].name.toLowerCase()}</button>`:''}<button id="bk">Rock book</button></div>`);
+  $('#again').onclick=()=>ui.go(lv);$('#bk').onclick=()=>ui.go(4);if(lv<3)$('#nx').onclick=()=>ui.go(lv+1);show('#panel')}
+const HOW=[[`<svg viewBox="0 0 100 92" aria-hidden="true"><rect x="8" y="8" width="84" height="60" rx="16" fill="#38b29b"/><path d="M30 66l-4 20 22-20z" fill="#38b29b"/><path d="M38 30q2-12 13-12 12 0 12 11 0 7-8 10-4 2-4 7" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="51" cy="57" r="4.5" fill="#fff"/></svg>`,'Answer a question','Right answers give you 3 swings of your pickaxe. Wrong answers still give you 1.'],
+  [face({layer:0,left:1,find:FINDS[0]},1).replace('aria-hidden="true">','aria-hidden="true"><rect width="100" height="90" rx="12" fill="#c98d55"/><rect x="4" y="4" width="92" height="82" rx="9" fill="none" stroke="#ffd257" stroke-width="8"/>'),'Tap a rock with a yellow edge','You can start anywhere on top. After that, dig next to your tunnel.'],
+  [face({layer:2,left:3,find:FINDS[8]},2).replace('aria-hidden="true">','aria-hidden="true"><rect width="100" height="90" rx="12" fill="#53506b"/>'),'Follow the sparkles','A sparkle means something good is inside. Deep rocks take 2 or 3 swings, but they’re worth more.'],
+  ['<svg viewBox="0 0 100 92" aria-hidden="true"><rect x="22" y="34" width="18" height="48" rx="4" fill="#e2573b"/><rect x="41" y="34" width="18" height="48" rx="4" fill="#c93b1e"/><rect x="60" y="34" width="18" height="48" rx="4" fill="#e2573b"/><path d="M18 50h64v14H18z" fill="#3a2a20"/><path d="M50 34q0-18 18-18" stroke="#8c7a5a" stroke-width="5" fill="none"/><path d="M72 4l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd257"/></svg>','Earn dynamite','Get 3 right in a row. Dynamite breaks a rock and everything touching it.'],
+  [pic('topaz'),'Reach the goal','Collect enough points before you run out of questions. There’s no clock, so plan your path!']];
+ui=HUB.page({how:HOW,open:{'#rocks':4},id:'gem-dig',levels:[...MINES.map(m=>m.name),'Rock book'],start,teacher:`<p>Children pick a subject and answer questions. A right answer earns 3 pickaxe swings, a wrong one earns 1, and three right in a row earns dynamite. They choose where to dig, so they plan a path as well as answer.</p><h3>How it stays fair</h3><ul><li>There is no clock.</li><li>The questions fit the player: 4 right in a row makes them a little harder, and 2 wrong out of 3 makes them easier until the child is ready to climb again. There are 5 levels. The game says when questions get harder, but never announces when they get easier. Levels are remembered for each subject on this device, and “Start fresh” on the home page clears them.</li><li>A missed question shows the reason and may come back later.</li><li>What is in each rock is luck, but sparkles show where the good finds are.</li></ul><h3>Rock facts</h3><p>Each find has a short fact, and several are about Utah. The mines are make-believe: these rocks and gems don’t all form in one place.</p><h3>Subjects</h3><p>${TOPICS.map(t=>t.name).join(', ')}. These are shared with Maki’s Big Catch and Sushi Cafe.</p>`});
+}
+</script></body></html>
